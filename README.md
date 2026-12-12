@@ -19,10 +19,10 @@ Configure Git user.name and user.email before applying patches.
 ```sh
 mkdir -p ~/android/crdroid44-clean
 cd ~/android/crdroid44-clean
-repo init -u <PATCH_REPOSITORY_URL> -b master
+repo init -u https://github.com/Rapaduraw/smi_crdroid_patches -b master
 repo sync -j4
 # Keep this separate from the source tree; do not add the old local manifest.
-git clone -b master <PATCH_REPOSITORY_URL> ~/android/smi-patches-clean
+git clone -b master https://github.com/Rapaduraw/smi_crdroid_patches ~/android/smi-patches-clean
 bash ~/android/smi-patches-clean/apply_patch.sh "$PWD"
 source build/envsetup.sh
 lunch crdroid_smi-userdebug
