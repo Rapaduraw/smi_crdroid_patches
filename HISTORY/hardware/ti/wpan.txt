@@ -1,0 +1,18 @@
+3940ebf63ded127c8395a09c18293cbefcbaf105
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Sat, 30 Dec 2017 23:08:51 +0100
+Revert "Fix x86 builds"
+
+This reverts commit 5de6b6feb098ab959d6ecaa0f21b6c38ebb5da99.
+
+Change-Id: I57a21e7cb977982fd6a0f0aa1e4e3ecb2b01d8d8
+
+
+d0dd47cba138125a43c83173d1a46b8339dc082e
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 15 Mar 2018 23:44:28 +0100
+uim: x86 does have support for trimios2
+
+Change-Id: I9da83971be63ea9906f7859cd4ff23d4eb1a4b99
+
+

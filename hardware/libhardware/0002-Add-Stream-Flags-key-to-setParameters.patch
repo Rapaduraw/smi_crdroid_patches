@@ -1,0 +1,37 @@
+From 95874fc57cfc4e182f50c518eec4261344eb283e Mon Sep 17 00:00:00 2001
+From: Francois Gaffie <francois.gaffie@intel.com>
+Date: Fri, 23 Nov 2012 15:56:28 +0100
+Subject: [PATCH] Add Stream Flags key to setParameters
+
+BZ: 70126
+[CLEAN]
+
+Audio Route Manager needs to know the type of stream to take the
+appropriate routing decision (eg direct Output, MP3 Offload).
+It must be define as key and filled by the policy.
+
+Category: device enablement
+Domain: AudioComms-Common
+Origin: internal
+Upstream-Candidate: no, needs rewok
+Change-Id: Ie0267eece4693048de9852a03bdfc55e1296b536
+Orig-Change-Id: I5d2273971ba8d279f3bbda1db811a39e99d3357f
+Signed-off-by: Francois Gaffie <francois.gaffie@intel.com>
+---
+ include/hardware/audio.h | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/include/hardware/audio.h b/include/hardware/audio.h
+index 190a4d87989fb0e5e549dd6885bba4a683846f44..87045236e5f6b866b7168767f77c220e643b4f75 100644
+--- a/include/hardware/audio.h
++++ b/include/hardware/audio.h
+@@ -106,6 +106,9 @@ __BEGIN_DECLS
+ /* Screen state */
+ #define AUDIO_PARAMETER_KEY_SCREEN_STATE "screen_state"
+ 
++/* Stream Flags */
++#define AUDIO_PARAMETER_KEY_STREAM_FLAGS "stream_flags"
++
+ /**
+  *  audio stream parameters
+  */

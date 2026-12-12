@@ -1,0 +1,46 @@
+From 940c3e2690da08d41c272c8602e5924bcea4289d Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:32:29 +0200
+Subject: [PATCH] Disable HWC event unkown
+
+Change-Id: I46a298abbd60bb1f2fb5c1bac455c0ec32d5f155
+---
+ services/surfaceflinger/SurfaceFlinger.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
+index 7396641ef9d22a74e22a00bf9aa3a177958b4a9d..c0ab3e0416e5af19dd8023d03de62cb87273d8ce 100644
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -1164,6 +1164,7 @@ void SurfaceFlinger::setUpHWComposer() {
+             sp<const DisplayDevice> hw(mDisplays[dpy]);
+             const int32_t id = hw->getHwcDisplayId();
+             if (id >= 0) {
++#ifdef QCOM_HARDWARE
+                 // Get the layers in the current drawying state
+                 const LayerVector& layers(mDrawingState.layersSortedByZ);
+                 bool freezeSurfacePresent = false;
+@@ -1183,6 +1184,7 @@ void SurfaceFlinger::setUpHWComposer() {
+                         }
+                     }
+                 }
++#endif
+ 
+                 const Vector< sp<Layer> >& currentLayers(
+                     hw->getVisibleLayersSortedByZ());
+@@ -1196,6 +1198,7 @@ void SurfaceFlinger::setUpHWComposer() {
+                      */
+                     const sp<Layer>& layer(currentLayers[i]);
+                     layer->setPerFrameData(hw, *cur);
++#ifdef QCOM_HARDWARE
+                     if(freezeSurfacePresent) {
+                         // if freezeSurfacePresent, set ANIMATING flag
+                         cur->setAnimating(true);
+@@ -1220,6 +1223,7 @@ void SurfaceFlinger::setUpHWComposer() {
+                             lastSurfaceViewLayer = layer;
+                         }
+                     }
++#endif
+                 }
+             }
+         }

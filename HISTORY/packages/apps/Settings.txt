@@ -1,0 +1,97 @@
+a4f1b755a2c6d08b638db4f2cb6ffa4fed560494
+Author: niks255 <niks255@mail.ru>
+Date: Tue, 4 Oct 2016 20:20:51 +0600
+Do not hide performance settings
+
+Change-Id: I36ba0596e12460c7ca9b1135137ac0bcf24875e1
+
+
+9b217776860a35a492a99f8c5e7bf4bdb866d57c
+Author: niks255 <niks255@mail.ru>
+Date: Sun, 27 Nov 2016 01:40:05 +0600
+Show warning in performance settings only once
+
+Change-Id: I9dc937bf005a9c8d50bc75478dbc2b66fd466d8a
+
+
+e87edc5fd43f5c7118cd4a5ebd95c978771046c3
+Author: niks255 <niks255@mail.ru>
+Date: Tue, 29 Nov 2016 01:41:23 +0600
+Remove dynamic equalizer tile if equalizer app is uninstalled/disabled
+
+Change-Id: Ie6383d12594ff209781971b93c34620d27bd5f30
+
+
+6452e3f308ca3afd4527690ca5443706ec47381f
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:39:57 -0300
+Settings: Detect Intel x86 processor model name
+
+
+d00add99bfda618d1912efb1872ab05dc2a24fea
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:48:22 -0300
+Settings: Add camera launch from standby support
+
+
+9f1acbd8aede461a0f21b49bbd09d41d6f772ec5
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:48:37 -0300
+Settings: Translate camera standby option to pt-BR
+
+
+8bc40e7a018193390bec9953eabd0324801ceea7
+Author: Chirayu Desai <cdesai@cyanogenmod.org>
+Date: Sat, 26 Nov 2016 19:45:40 +0600
+Allow disabling the privacy guard notification (1/2)
+
+Change-Id: If5cd4b2e753ed769cfbea54cb1b30452e07f5df0
+
+
+ab72fb068190a0b70e1cd5c9123a7263fb16ef44
+Author: Lars Greiss <kufikugel@googlemail.com>
+Date: Fri, 2 Dec 2016 01:22:19 +0600
+Launch app privacy settings when tapping on PG notification (2/2)
+
+Change-Id: Ia97b69ed9adc676e4f9fcfd6ba7c9d5701827d22
+
+
+5e4bf12eaed17e5cf290bca655a711c415410b59
+Author: PrimeDirective <activethrasher00@gmail.com>
+Date: Fri, 10 Oct 2014 12:15:25 -0400
+Wifi notifications: notify when wifi connects [2/2]
+
+Options:
+  off (default)
+  a dry white toast
+  a notification
+  a notification with a sound
+
+For those of us that survive on wifi islands in small college towns this is
+pretty nice to have
+
+Any notification within 30 seconds of broadcast intent ACTION_BOOT_COMPLETED
+will be canceled to prevent startup notification spamming. 8 (default) of the
+previous connections are remembered and it will update the notification's content
+accordingly if you've restored a connection.
+
+PS2: clean up strings
+PS3: fix build & fix list preference not being updated
+
+Change-Id: I18448773c64a6a0d65e7c39d008de2b371f4d556
+
+
+c727c771751b11560d48eeba137e754971dd8aaa
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:17:35 -0300
+Settings: Add Privacy Guard shortcut to app details
+
+Change-Id: Ib38ccac2be79eaeb2d3d98f0fd387f0321f4cade
+
+
+ef8624ff5d998ac73f5feece824cb4f787d3159a
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:17:46 -0300
+Settings: Translate Privacy Guard and Wi-Fi notifications to pt-BR
+
+

@@ -1,0 +1,43 @@
+From 5795ec4c8f87dfd62bd371201df830c8ae4d0185 Mon Sep 17 00:00:00 2001
+From: hongfuru <hongfu.ruan@intel.com>
+Date: Fri, 15 Nov 2013 15:57:29 +0800
+Subject: [PATCH] reset time info before changing audio source for quicker sync
+
+root cause:
+sometimes mPositionTimeMediaUs is updated in VideoEditorAudioPlayer::fillBuffer()
+too late then bring big gap between audio and video's time stamp.
+It's OK for long clip transition because A/V will sync sooner or later. But for short
+period(~0.5s) transition, transition video frames would be dropped up before sync is
+achieved, then transition effect couldn't be observed.
+
+solution:
+call seekto(0) to clear mPositionTimeMediaUs before changing audio source.
+
+Change-Id: Id9a1a457f363bfcf3dab297393e5b09861066224
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: hongfuru <hongfu.ruan@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+---
+ libvideoeditor/lvpp/PreviewPlayer.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/libvideoeditor/lvpp/PreviewPlayer.cpp b/libvideoeditor/lvpp/PreviewPlayer.cpp
+index 2bd9f84ef00571abc50d40932de2eeb25534e7a1..945b422680fe2f53e4c79a4aadb65048a58852d6 100755
+--- a/libvideoeditor/lvpp/PreviewPlayer.cpp
++++ b/libvideoeditor/lvpp/PreviewPlayer.cpp
+@@ -581,6 +581,13 @@ status_t PreviewPlayer::play_l() {
+                 ALOGV("play_l: Change audio source required");
+ 
+                 if (isAudioPlayerStarted == true) {
++                     /* w/a patch to clear mPositionTimeMediaUs: sometimes it would be updated in
++                      * VideoEditorAudioPlayer::fillBuffer() too late then bring big gap between audio
++                      * and video's time stamp. It's OK for long clip transition because A/V will sync quickly.
++                      * but for short period(~0.5s) transition, all video buffers would be dropped before
++                      * sync is achieved, then transition effect couldn't be observed.
++                      */
++                    mAudioPlayer->seekTo(0LL);
+                     mAudioPlayer->pause();
+                 }
+ 

@@ -1,0 +1,44 @@
+ee23522d0a94cca3c7c7ae6a85f79c81d5751d01
+Author: Yong Chen <yong.a.chen@intel.com>
+Date: Thu, 22 Aug 2013 18:19:02 +0800
+Add RS Vectorizer optimization to libbcc
+
+BZ: 133478
+
+Turn on hueristic and update to drop7. Enable RS Vectorizer
+by setting: adb shell setprop debug.rs.x86vectorizer 1
+
+Change-Id: Id0903b90c6cf9eab1228077872cdf7ba15f71f5b
+Category: feature differentiation
+Domain: AOSP-RenderScript
+Origin: internal
+Upstream-Candidate: no, proprietary
+Orig-ABT-Change-Id: Id4e5306607ef893c6952b846436369f1d28cb769
+Signed-off-by: Yong Chen <yong.a.chen@intel.com>
+Reviewed-on: http://android.intel.com:8080/127714
+Reviewed-by: Rose, James <james.rose@intel.com>
+Reviewed-by: Li, Xiao-Feng <xiao-feng.li@intel.com>
+Tested-by: Shentu, JiazhenX <jiazhenx.shentu@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+
+
+a24b5ae0c9a1c5955b9405e24617c97845cca7a8
+Author: Yong Chen <yong.a.chen@intel.com>
+Date: Mon, 9 Dec 2013 17:02:10 +0800
+Enable renderscript vectorizer by default
+
+BZ: 156603
+
+Turn on renderscript vectorizer by default for all platforms.
+Introduce sysprop rs.x86vectorizer.disable, set 1 or true to
+turn off rs vectorizer.
+
+Change-Id: I56593ab46cd7813e30b3742004dd9db5ae42719e
+Category: device enablement
+Domain: AOSP.Optimization-RenderScript
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Yong Chen <yong.a.chen@intel.com>
+
+

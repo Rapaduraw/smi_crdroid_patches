@@ -1,0 +1,23 @@
+From d7a614390b39b39a089ccf26e2f0f5afc9d73670 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 16 Feb 2017 23:37:35 +0100
+Subject: [PATCH] Find includes in right header
+
+Change-Id: Ifbc99790ac00e24ffd6488a02658e1137df6e7fa
+---
+ Android.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Android.mk b/Android.mk
+index 01850bd3d83708777ed9f2e7636bd41da4e69b52..607dbd8908d68a916b3283aecc250de097d75973 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -651,7 +651,7 @@ LOCAL_C_INCLUDES := \
+ 
+ ifeq ($(USE_LIBJPEG_TURBO),true)
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_HEADERS)
++	$(TARGET_OUT_HEADERS)/jpeg-turbo
+ else
+ LOCAL_C_INCLUDES += \
+ 	external/jpeg

@@ -1,0 +1,34 @@
+ff21c706d4b746132df0e39fb12b4fb436a39993
+Author: Sathyanarayanan Kuppuswamy <sathyanarayanan.kuppuswamy@intel.com>
+Date: Fri, 14 Dec 2012 15:26:13 -0800
+WIFI[PATCH 2/2]: Move gpio resource allocation from platform code to wifi driver
+
+BZ: 75109
+
+Currently we are allocating wifi gpio resources in platform code. This
+patches move it to driver.
+
+Change-Id: Ia0384ed4b43f3d42ce408a309a6481a144c8261f
+Orig-Change-Id: Id4a6f88b7d501bf7d551b6d51054abaae0f32fe8
+Signed-off-by: Sathyanarayanan Kuppuswamy <sathyanarayanan.kuppuswamy@intel.com>
+Signed-off-by: Aymen Zayet <aymen.zayet@intel.com>
+Reviewed-on: http://android.intel.com:8080/81871
+Reviewed-by: Yang, Fei <fei.yang@intel.com>
+Tested-by: Champciaux, Nicolas <nicolas.champciaux@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+
+
+1e14539855f31b4bfdb815a03a5fa65067095643
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Sat, 16 Apr 2016 23:48:18 +0200
+Void, Manual resume
+
+The Wi-Fi card doesn't power up again after going into
+power-saving mode. MMC tries to open it, but can't connect.
+The Card driver should resume after the sdio driver
+goes out of suspend modus. Not before, causing the crash.
+
+Change-Id: I5c9edad94fd83946c2fd06b54e90626fa5234b1b
+
+

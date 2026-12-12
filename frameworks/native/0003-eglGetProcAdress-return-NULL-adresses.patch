@@ -1,0 +1,31 @@
+From 7f346fcc871addc89fafe57e446a5489e971a2fb Mon Sep 17 00:00:00 2001
+From: pschulfe <pawel.schulfer@intel.com>
+Date: Mon, 16 Dec 2013 09:16:48 -0500
+Subject: [PATCH] eglGetProcAdress return NULL adresses
+
+Fix is missing on Android 4.4. It gives proper hanlding of function
+adresses in eglGetProcAdress
+
+Change-Id: If17f7a89f255b9061a10237b296d1bda2ece04bb
+Category: aosp improvement
+Domain: Graphics-3D
+Origin: internal
+Signed-off-by: pschulfe <pawel.schulfer@intel.com>
+---
+ opengl/libs/EGL/eglApi.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/opengl/libs/EGL/eglApi.cpp b/opengl/libs/EGL/eglApi.cpp
+index a9dc7b3017b2a05d13c184c96c9c11d34a6b56a0..ab730603dab2c12e9024671554a6b7fb364dde45 100644
+--- a/opengl/libs/EGL/eglApi.cpp
++++ b/opengl/libs/EGL/eglApi.cpp
+@@ -974,7 +974,9 @@ __eglMustCastToProperFunctionPointerType eglGetProcAddress(const char *procname)
+             }
+ 
+             if (found) {
++#if defined (__arm__) || defined (__mips__)
+                 addr = gExtensionForwarders[slot];
++#endif
+                 sGLExtentionMap.add(name, addr);
+                 sGLExtentionSlot++;
+             }

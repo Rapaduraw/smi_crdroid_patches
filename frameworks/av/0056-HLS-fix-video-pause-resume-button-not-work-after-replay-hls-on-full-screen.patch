@@ -1,0 +1,37 @@
+From f12e2b42131ab0c93e81876668e248d46b0efa8e Mon Sep 17 00:00:00 2001
+From: "Gu, Wangyi" <wangyi.gu@intel.com>
+Date: Mon, 6 Jan 2014 11:28:37 +0800
+Subject: [PATCH] HLS: fix video pause/resume button not work after replay hls
+ on full screen
+
+BZ:161874
+
+In this case, when video starts in NuPlayer with RUNNING state, the EOS flag is
+not clear, which will cause the mediaplayer finds the mismatch internal/external
+state when app calls MediaPlayer::isPlaying.
+
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Upstream-Candidate: yes
+Change-Id: I4dc1bdb9382315581e8200a7dc6d314349126779
+Signed-off-by: Gu, Wangyi <wangyi.gu@intel.com>
+---
+ media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp b/media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp
+index 5d38f30b0db9667bb385b6750a1ab6bcd8738da8..0037b0578810913d7579b5b655bb2284762b6581 100644
+--- a/media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp
++++ b/media/libmediaplayerservice/nuplayer/NuPlayerDriver.cpp
+@@ -225,7 +225,10 @@ status_t NuPlayerDriver::start() {
+         }
+ 
+         case STATE_RUNNING:
++        {
++            mAtEOS = false;
+             break;
++        }
+ 
+         case STATE_PAUSED:
+         {

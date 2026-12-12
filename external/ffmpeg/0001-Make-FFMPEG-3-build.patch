@@ -1,0 +1,172 @@
+From e511e47722fdbabad71acef69f7458570cca1cd8 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 14 Apr 2016 16:11:49 +0200
+Subject: [PATCH] Make FFMPEG 3 build
+
+Change-Id: I4d5cece4176bfc19eb7d70ff3f628e0c71f37750
+---
+ android/build.mk                  |  2 +-
+ android/config-atom.mak           |  1 -
+ android/config-x86-atom.mak       |  1 +
+ android/include/config-atom.h     |  1 -
+ android/include/config-x86-atom.h |  1 +
+ libavcodec/Android.mk             | 19 -------------------
+ libavformat/Android.mk            | 18 ------------------
+ libavutil/Android.mk              |  9 ---------
+ libswresample/Android.mk          |  8 --------
+ libswscale/Android.mk             | 10 ----------
+ 10 files changed, 3 insertions(+), 67 deletions(-)
+ delete mode 120000 android/config-atom.mak
+ create mode 120000 android/config-x86-atom.mak
+ delete mode 120000 android/include/config-atom.h
+ create mode 120000 android/include/config-x86-atom.h
+
+diff --git a/android/build.mk b/android/build.mk
+index 26167ca897b2092062553d294caa69d6884f71c8..a5e3cd1f750dd170bdd5312e52224e1f0a6b682c 100644
+--- a/android/build.mk
++++ b/android/build.mk
+@@ -86,7 +86,7 @@ LOCAL_SRC_FILES := $(C_FILES) $(if $(filter S,$(ASM_SUFFIX)),$(S_FILES))
+ intermediates := $(local-intermediates-dir)
+ ifeq ($(FFMPEG_ARCH),x86)
+ GEN := $(S_OBJS:%=$(intermediates)/%)
+-$(GEN): YASM := prebuilts/misc/$(BUILD_OS)-$(HOST_PREBUILT_ARCH)/yasm/yasm
++$(GEN): YASM := yasm
+ $(GEN): YASMFLAGS := -felf -DPIC $(LOCAL_C_INCLUDES:%=-I%)
+ $(GEN): PRIVATE_CUSTOM_TOOL = $(YASM) $(YASMFLAGS) -Pconfig.asm -o $@ $<
+ $(GEN): $(intermediates)/%.o: $(LOCAL_PATH)/%.asm $(SUBDIR)config.asm
+diff --git a/android/config-atom.mak b/android/config-atom.mak
+deleted file mode 120000
+index 2b4c40b86040105bdef2d22bb19de32039dace6a..0000000000000000000000000000000000000000
+--- a/android/config-atom.mak
++++ /dev/null
+@@ -1 +0,0 @@
+-config-x86.mak
+\ No newline at end of file
+diff --git a/android/config-x86-atom.mak b/android/config-x86-atom.mak
+new file mode 120000
+index 0000000000000000000000000000000000000000..2b4c40b86040105bdef2d22bb19de32039dace6a
+--- /dev/null
++++ b/android/config-x86-atom.mak
+@@ -0,0 +1 @@
++config-x86.mak
+\ No newline at end of file
+diff --git a/android/include/config-atom.h b/android/include/config-atom.h
+deleted file mode 120000
+index c8cc4d412ad006990bd813eda6b53df23bb98f1e..0000000000000000000000000000000000000000
+--- a/android/include/config-atom.h
++++ /dev/null
+@@ -1 +0,0 @@
+-config-x86.h
+\ No newline at end of file
+diff --git a/android/include/config-x86-atom.h b/android/include/config-x86-atom.h
+new file mode 120000
+index 0000000000000000000000000000000000000000..c8cc4d412ad006990bd813eda6b53df23bb98f1e
+--- /dev/null
++++ b/android/include/config-x86-atom.h
+@@ -0,0 +1 @@
++config-x86.h
+\ No newline at end of file
+diff --git a/libavcodec/Android.mk b/libavcodec/Android.mk
+index dce962ef29d719b97bdd213b072aaea775e67f6f..ff48230450dc903598b4a36055437e72fb0d1304 100644
+--- a/libavcodec/Android.mk
++++ b/libavcodec/Android.mk
+@@ -28,22 +28,3 @@ endif
+ 
+ LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+ include $(BUILD_SHARED_LIBRARY)
+-
+-include $(CLEAR_VARS)
+-FFMPEG_MULTILIB := 64
+-include $(LOCAL_PATH)/../android/build.mk
+-
+-LOCAL_C_INCLUDES +=		\
+-	external/zlib
+-
+-LOCAL_SHARED_LIBRARIES +=	\
+-	libz \
+-	libavutil \
+-	libswresample
+-
+-ifneq ($(ARCH_ARM_HAVE_NEON),)
+-  LOCAL_SRC_FILES += neon/mpegvideo.c
+-endif
+-
+-LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+-include $(BUILD_SHARED_LIBRARY)
+diff --git a/libavformat/Android.mk b/libavformat/Android.mk
+index c74bb5d170174739cd6e76a838bb23ae755d9d2e..be44e437023989c7daffab9c41d53f289651c441 100644
+--- a/libavformat/Android.mk
++++ b/libavformat/Android.mk
+@@ -27,21 +27,3 @@ LOCAL_SHARED_LIBRARIES +=		\
+ 
+ LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+ include $(BUILD_SHARED_LIBRARY)
+-
+-include $(CLEAR_VARS)
+-FFMPEG_MULTILIB := 64
+-include $(LOCAL_PATH)/../android/build.mk
+-
+-LOCAL_C_INCLUDES +=			\
+-	external/openssl/include	\
+-	external/zlib
+-
+-LOCAL_SHARED_LIBRARIES +=		\
+-	libcrypto			\
+-	libssl				\
+-	libz                \
+-	libavutil           \
+-	libavcodec
+-
+-LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+-include $(BUILD_SHARED_LIBRARY)
+diff --git a/libavutil/Android.mk b/libavutil/Android.mk
+index 1408b3e1f76b5ea817833a99999194cf8ab12d8c..7e954e3d1ef3765deee894f667158fc3c27e6aa1 100644
+--- a/libavutil/Android.mk
++++ b/libavutil/Android.mk
+@@ -17,12 +17,3 @@ include $(LOCAL_PATH)/../android/build.mk
+ LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+ 
+ include $(BUILD_SHARED_LIBRARY)
+-
+-
+-include $(CLEAR_VARS)
+-FFMPEG_MULTILIB := 64
+-include $(LOCAL_PATH)/../android/build.mk
+-
+-LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+-
+-include $(BUILD_SHARED_LIBRARY)
+diff --git a/libswresample/Android.mk b/libswresample/Android.mk
+index 2cf73dd3495facc63ea88d5bf61ef5829b794d40..848e6cf988f9a656886ed9a26182c085eb6512ad 100644
+--- a/libswresample/Android.mk
++++ b/libswresample/Android.mk
+@@ -16,11 +16,3 @@ include $(LOCAL_PATH)/../android/build.mk
+ 
+ LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+ include $(BUILD_SHARED_LIBRARY)
+-
+-
+-include $(CLEAR_VARS)
+-FFMPEG_MULTILIB := 64
+-include $(LOCAL_PATH)/../android/build.mk
+-
+-LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+-include $(BUILD_SHARED_LIBRARY)
+diff --git a/libswscale/Android.mk b/libswscale/Android.mk
+index 9e5db67aa901c357f717b46dc91569d3a6a52bd1..fcad6839330e7da15c284a4e6659997a8d9cd98d 100644
+--- a/libswscale/Android.mk
++++ b/libswscale/Android.mk
+@@ -19,13 +19,3 @@ LOCAL_SHARED_LIBRARIES += \
+ 
+ LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+ include $(BUILD_SHARED_LIBRARY)
+-
+-include $(CLEAR_VARS)
+-FFMPEG_MULTILIB := 64
+-include $(LOCAL_PATH)/../android/build.mk
+-
+-LOCAL_SHARED_LIBRARIES += \
+-	libavutil
+-
+-LOCAL_MULTILIB := $(FFMPEG_MULTILIB)
+-include $(BUILD_SHARED_LIBRARY)

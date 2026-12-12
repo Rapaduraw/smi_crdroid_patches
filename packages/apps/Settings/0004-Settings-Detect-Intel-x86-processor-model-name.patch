@@ -1,0 +1,27 @@
+From 6452e3f308ca3afd4527690ca5443706ec47381f Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:39:57 -0300
+Subject: [PATCH] Settings: Detect Intel x86 processor model name
+
+---
+ src/com/android/settings/DeviceInfoSettings.java | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/com/android/settings/DeviceInfoSettings.java b/src/com/android/settings/DeviceInfoSettings.java
+index cf2c1d9f88ea6a984904b529ed050b390a886db5..b526a320c87f0764e3eced482dee5b3a3410880c 100644
+--- a/src/com/android/settings/DeviceInfoSettings.java
++++ b/src/com/android/settings/DeviceInfoSettings.java
+@@ -448,8 +448,11 @@ public class DeviceInfoSettings extends RestrictedSettingsFragment {
+             String firstLine = ci.readLine();
+             String latestLine = firstLine;
+             while (latestLine != null) {
+-                if (latestLine.startsWith("Processor"))
+-                  result = latestLine.split(":")[1].trim();
++                if (latestLine.startsWith("model name")) {
++                    result = latestLine.split(":", 2)[1].trim();
++                } else if (latestLine.startsWith("Processor")) {
++                    result = latestLine.split(":", 2)[1].trim();
++                }
+                 if (latestLine.startsWith("processor"))
+                   coreCount++;
+                 latestLine = ci.readLine();

@@ -1,0 +1,30 @@
+From 438185a85e3ac9f2dd9e1ca431e8783c6dee58d6 Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 11:23:30 -0300
+Subject: [PATCH] crdroid: Set release milestone to RC1
+
+---
+ config/common.mk | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index c7e605f2ac73eff17ea97b1a67984eff7d26c1cf..831ab6898cc62fde1ad2998fd42e01d97d2611a2 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -229,13 +229,14 @@ endif
+ 
+ PRODUCT_PACKAGE_OVERLAYS += vendor/crdroid/overlay/common
+ 
+-CRDROID_RELEASE = false
++CRDROID_RELEASE = true
++MILESTONE ?= RC1
+ CRDROID_VERSION_MAJOR = 4.4
+ CRDROID_VERSION_MINOR = 4
+ 
+ # release
+ ifeq ($(CRDROID_RELEASE),true)
+-    CRDROID_VERSION := crdroid-$(CRDROID_VERSION_MAJOR).$(CRDROID_VERSION_MINOR)-$MILESTONE-$(shell date -u +%Y%m%d)-$(CRDROID_BUILD)
++    CRDROID_VERSION := crdroid-$(CRDROID_VERSION_MAJOR).$(CRDROID_VERSION_MINOR)-$(MILESTONE)-$(shell date -u +%Y%m%d)-$(CRDROID_BUILD)
+ else
+     CRDROID_VERSION := crdroid-$(CRDROID_VERSION_MAJOR).$(CRDROID_VERSION_MINOR)-$(shell date -u +%Y%m%d)-$(CRDROID_BUILD)
+ endif

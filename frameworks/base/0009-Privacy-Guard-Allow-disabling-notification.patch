@@ -1,0 +1,78 @@
+From ac298416f41cbe34906486a327ca186922d7c3dd Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:08:33 -0300
+Subject: [PATCH] Privacy Guard: Allow disabling notification
+
+Change-Id: Iaead7997d4c51a4d8659afb38d412478b3dff80c
+---
+ core/java/android/provider/Settings.java              | 11 +++++++++--
+ .../java/com/android/server/am/ActivityStack.java     | 19 ++++++++++++-------
+ 2 files changed, 21 insertions(+), 9 deletions(-)
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 9bdb9975d9b69a54d34f05c0c239f24eb8424127..73866285082fc875ca1729f322b2ca792c6fc02a 100755
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -7011,7 +7011,13 @@ public final class Settings {
+          * Whether newly installed apps should run with privacy guard by default
+          * @hide
+          */
+-         public static final String PRIVACY_GUARD_DEFAULT = "privacy_guard_default";
++        public static final String PRIVACY_GUARD_DEFAULT = "privacy_guard_default";
++
++        /**
++         * Whether a notification should be shown if privacy guard is enabled
++         * @hide
++         */
++        public static final String PRIVACY_GUARD_NOTIFICATION = "privacy_guard_notification";
+ 
+         /**
+          * Default theme to use.  If empty, use holo.
+@@ -7102,7 +7108,8 @@ public final class Settings {
+             UI_NIGHT_MODE,
+             ADVANCED_REBOOT,
+             PRIVACY_GUARD_DEFAULT,
+-            DEVELOPMENT_SHORTCUT
++            DEVELOPMENT_SHORTCUT,
++            PRIVACY_GUARD_NOTIFICATION
+         };
+ 
+         /**
+diff --git a/services/java/com/android/server/am/ActivityStack.java b/services/java/com/android/server/am/ActivityStack.java
+index bd2461b7b9d868e87145625d0dc6cc54c347e321..77551b45add72960019dcdd8b500345eb40b03c6 100644
+--- a/services/java/com/android/server/am/ActivityStack.java
++++ b/services/java/com/android/server/am/ActivityStack.java
+@@ -1740,21 +1740,26 @@ final class ActivityStack {
+     }
+ 
+     private final void updatePrivacyGuardNotificationLocked(ActivityRecord next) {
+-
+         String privacyGuardPackageName = mStackSupervisor.mPrivacyGuardPackageName;
+-        if (privacyGuardPackageName != null && privacyGuardPackageName.equals(next.packageName)) {
+-            return;
+-        }
+ 
+         boolean privacy = mService.mAppOpsService.getPrivacyGuardSettingForPackage(
+                 next.app.uid, next.packageName);
+ 
+-        if (privacyGuardPackageName != null && !privacy) {
++        boolean privacyNotification = Settings.Secure.getIntForUser(
++                mService.mContext.getContentResolver(),
++                Settings.Secure.PRIVACY_GUARD_NOTIFICATION,
++                1, next.userId) == 1;
++
++        boolean showNotification = privacy && privacyNotification;
++
++        if (privacyGuardPackageName != null && !showNotification) {
+             Message msg = mService.mHandler.obtainMessage(
+-                    ActivityManagerService.CANCEL_PRIVACY_NOTIFICATION_MSG, next.userId);
++                    ActivityManagerService.CANCEL_PRIVACY_NOTIFICATION_MSG,
++                    next.userId);
+             msg.sendToTarget();
+             mStackSupervisor.mPrivacyGuardPackageName = null;
+-        } else if (privacy) {
++        } else if (showNotification &&
++                !next.packageName.equals(privacyGuardPackageName)) {
+             Message msg = mService.mHandler.obtainMessage(
+                     ActivityManagerService.POST_PRIVACY_NOTIFICATION_MSG, next);
+             msg.sendToTarget();

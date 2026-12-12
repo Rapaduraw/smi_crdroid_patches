@@ -1,0 +1,38 @@
+7ec06f5d76565dd16708c0cb0c77b0a4836663d6
+Author: Vincent Becker <vincentx.becker@intel.com>
+Date: Fri, 10 Aug 2012 14:40:49 +0200
+Adapt AOSP (default) vibrator HAL into a hardware module.
+
+Android's implementation of vibrator needs to be done inside
+a hardware module, so that it can make a vendor implementation
+possible. This is the case for Intel vendor implementation.
+Hw module's name becomes vibrator.default.so.
+
+Change-Id: Ic91ecf16d3d1e9ac2888908160fc8fa9f390e015
+Category: device enablement
+Domain: AudioComms-Common
+Origin: internal
+Signed-off-by: Vincent Becker <vincentx.becker@intel.com>
+
+
+95874fc57cfc4e182f50c518eec4261344eb283e
+Author: Francois Gaffie <francois.gaffie@intel.com>
+Date: Fri, 23 Nov 2012 15:56:28 +0100
+Add Stream Flags key to setParameters
+
+BZ: 70126
+[CLEAN]
+
+Audio Route Manager needs to know the type of stream to take the
+appropriate routing decision (eg direct Output, MP3 Offload).
+It must be define as key and filled by the policy.
+
+Category: device enablement
+Domain: AudioComms-Common
+Origin: internal
+Upstream-Candidate: no, needs rewok
+Change-Id: Ie0267eece4693048de9852a03bdfc55e1296b536
+Orig-Change-Id: I5d2273971ba8d279f3bbda1db811a39e99d3357f
+Signed-off-by: Francois Gaffie <francois.gaffie@intel.com>
+
+

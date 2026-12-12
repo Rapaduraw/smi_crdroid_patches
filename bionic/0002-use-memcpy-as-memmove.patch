@@ -1,0 +1,32 @@
+From bbf1226b7c275eb32d5149d0ce1b981e38e65937 Mon Sep 17 00:00:00 2001
+From: Carlos Pargada <carlos.pargada@intel.com>
+Date: Fri, 15 Feb 2013 17:41:03 +0100
+Subject: [PATCH] use memcpy as memmove
+
+In some apps, memcpy usage can overwrite memory.
+This fix solve issue but lost code optimisation
+
+Change-Id: I6df10716c2745698c952430dca019d5ad2b2e3e3
+Category: device enablement
+Domain: AOSP-Bionic
+Origin: internal
+Signed-off-by: Carlos Pargada <carlos.pargada@intel.com>
+---
+ libc/arch-x86/string/ssse3-memcpy-atom.S | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/libc/arch-x86/string/ssse3-memcpy-atom.S b/libc/arch-x86/string/ssse3-memcpy-atom.S
+index 1080a38490a32ca254603fcf83c3b924fe644948..5013886a1634d83f15b1dfab13986731ddb44617 100644
+--- a/libc/arch-x86/string/ssse3-memcpy-atom.S
++++ b/libc/arch-x86/string/ssse3-memcpy-atom.S
+@@ -31,6 +31,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "cache.h"
+ #undef __i686
+ 
++#ifndef USE_AS_MEMMOVE
++# define USE_AS_MEMMOVE 1
++#endif
++
+ #ifndef MEMCPY
+ # define MEMCPY	memcpy
+ #endif

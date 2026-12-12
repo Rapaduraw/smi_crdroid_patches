@@ -1,0 +1,98 @@
+4d7ed5e38e88a01001888a49dec7ed368cd47404
+Author: Sebastien MICHEL <sebastien.michel@intel.com>
+Date: Fri, 14 Jun 2013 09:53:32 +0200
+Optimization via CFLAG options
+
+Add -fno-pic and -fno-pie to get faster execution needed to get RLBench
+target
+
+Change-Id: Id9f7898463221febbb26f593bdecff9e6e4855d8
+Category: device enablement
+Domain: AOSP.Optimization-Bionic
+Origin: internal
+Signed-off-by: Sebastien MICHEL <sebastien.michel@intel.com>
+
+
+bbf1226b7c275eb32d5149d0ce1b981e38e65937
+Author: Carlos Pargada <carlos.pargada@intel.com>
+Date: Fri, 15 Feb 2013 17:41:03 +0100
+use memcpy as memmove
+
+In some apps, memcpy usage can overwrite memory.
+This fix solve issue but lost code optimisation
+
+Change-Id: I6df10716c2745698c952430dca019d5ad2b2e3e3
+Category: device enablement
+Domain: AOSP-Bionic
+Origin: internal
+Signed-off-by: Carlos Pargada <carlos.pargada@intel.com>
+
+
+2a49331b234f22732d2bd83e6c55070f66484d24
+Author: Xiaokang, Qin <xiaokang.qin@intel.com>
+Date: Sun, 21 Oct 2012 02:48:43 +0800
+Add a flag control that PRIVATE libm can be chosen
+
+Add a flag control that PRIVATE libm can be chosen
+
+Change-Id: Ieb333c5b8b58e26b5da4f5b40d22a3fc13eb5cd5
+Category: device enablement
+Domain: AOSP-bionic
+Origin: internal
+Signed-off-by: Xiaokang, Qin <xiaokang.qin@intel.com>
+Reviewed-on: http://android.intel.com:8080/74475
+Reviewed-by: Yao, Yong <yong.yao@intel.com>
+Reviewed-by: lab_cactus <lab_cactus@intel.com>
+Reviewed-by: Li, XiaojingX <xiaojingx.li@intel.com>
+Tested-by: Li, XiaojingX <xiaojingx.li@intel.com>
+
+
+d2aaf20e281495dae74eb6e0be6d85f144a5114e
+Author: Sergey Melnikov <sergey.melnikov@intel.com>
+Date: Thu, 31 Oct 2013 18:02:12 +0400
+Fix linker crashes during unknown symbol lookup
+
+Fix linker crashes during unknown symbol lookup
+
+Integration of kernel VDSO into internal bionic data structures using
+common functions.
+Fix for dl_iterate_phdr function: the function provides incorrect
+address of object in case of nonzero virtual and base addresses.
+Location in address space of a particular program header should be
+calculated using the formula:  addr = base_addr + virtual_addr.
+
+[HazouPH] Razr I: Fix VLC symbol lookup crash
+
+Change-Id: I6a1693fd7d1254d3a3c0b5f7fb38721fe89b3d57
+Category: google backport
+Domain: AOSP-bionic
+Origin: internal
+Signed-off-by: Sergey Melnikov <sergey.melnikov@intel.com>
+Orig-Google-Change-Id: Ie2ab4257fd456242aab8afed0bd5bd6b29e81d6d
+
+
+9fce49f85916055cc8418c74b32286da9ab5678b
+Author: Joachim Sauer <jsauer@google.com>
+Date: Tue, 21 Mar 2017 15:25:34 +0000
+Update timezone data to 2017b
+
+IANA changes:
+
+  Briefly: Haiti has resumed DST.
+
+  Changes to past and future time stamps
+
+    Haiti resumed observance of DST in 2017.  (Thanks to Steffen Thorsen.)
+
+  Changes to past time stamps
+
+    Liberia changed from -004430 to +00 on 1972-01-07, not 1972-05-01.
+
+    Use "MMT" to abbreviate Liberia's time zone before 1972, as "-004430"
+    is one byte over the POSIX limit.  (Problem reported by Derick Rethans.)
+
+Bug: 36470257
+Test: CtsLibcoreTestCases / CtsBionicTestCases
+Change-Id: I5a8ffb60232410d88ffa67c7702dd234ff05f61d
+
+

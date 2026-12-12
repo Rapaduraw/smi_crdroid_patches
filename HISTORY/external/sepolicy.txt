@@ -1,0 +1,8 @@
+966b0286882c9917d14d137fc3f631633a7236b9
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 15 Mar 2018 23:58:17 +0100
+sepolicy: Add module_load permissions for system
+
+Change-Id: I8b56a42993321dfabaf0fda401c6aab1357e89c9
+
+

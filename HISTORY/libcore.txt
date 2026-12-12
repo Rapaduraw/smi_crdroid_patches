@@ -1,0 +1,703 @@
+3a28a967b6a18242ab5f6aa212a1f26d74326c98
+Author: llin4 <ling.lin@intel.com>
+Date: Wed, 13 Nov 2013 09:22:15 +0800
+libcore: houdini hook rebase on KK
+
+libcore houdini hook rebase on KK
+
+Change-Id: I755ab7ae482a2964894ec4ef94bc1e01065c12dc
+Category: feature differentiation
+Domain: AOSP.Houdini-Integration
+Origin: internal
+Signed-off-by: llin4 <ling.lin@intel.com>
+
+
+d52df4b891449d0ee4bc7aecb4d6c2e2d09aa1a2
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of 2d089e18: stop depending on CipherSuite in OpenSSL-backed sockets
+
+Port of external/conscrypt 2d089e18deae231149737cad6ce00f1e137a7199
+("Stop depending on CipherSuite in OpenSSL-backed sockets", 5.0) onto the
+KitKat libcore/crypto tree, with the matching libcore test change
+bccd4e67d528d52d368e4bbd319621ba2cc15e5f ("No need to sanity-check client
+certs in SSLSocket.accept") and the OpenSSLSocketImpl hunk of conscrypt
+16c041fa20ef70221f487631f07eaf53d39ae51c ("Make some methods public for
+CTS": getClientKeyType() is public, because conscrypt-tests and conscrypt
+live in different class loaders on the device and in host Dalvik, and a
+package-private call from NativeCryptoTest throws IllegalAccessError).
+
+Why: the server side of OpenSSLSocketImpl and OpenSSLServerSocketImpl
+looked up every enabled suite with CipherSuite.getByName(), which knows
+only the Harmony SSLEngine suites. Once the TLS 1.2 rows (336e8eb) are
+supported, a server socket with any *_SHA256/*_SHA384 suite enabled threw
+a NullPointerException. The server key types now come from the SSL_CIPHER
+list of the SSL itself (SSL_get_ciphers, algorithm_mkey/algorithm_auth).
+
+KitKat differences:
+- the 4.4 checkEnabledCipherSuites() used checkForPrivateKey(keyType,
+  Class) and already skipped TLS_FALLBACK_SCSV (6c9609af5f); removed as
+  upstream did;
+- the JNI functions return early when to_SSL/to_SSL_CIPHER threw (NULL);
+- NativeCrypto mode/option constants are unchanged; the new SSL_k*/SSL_a*
+  values equal ssl/ssl_locl.h and TLS_CT_* equal ssl/tls1.h of our
+  OpenSSL 1.0.1e (checked by check_tls_lists.py ssl-cipher-constants).
+
+
+cbe958e575ad4251b87f8bb40ab17da5deb2c385
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of 336e8eb: enable support for TLSv1.2 cipher suites in SSLSocket
+
+Port of external/conscrypt 336e8eb9510cdad7c7a5f73ead3529d558cb0d08
+("Enable support for TLSv1.2 cipher suites in SSLSocket", 5.0): the 33
+TLS 1.2 rows (AES-GCM, AES-CBC with SHA-256/SHA-384, NULL-SHA256) are
+added to STANDARD_TO_OPENSSL_CIPHER_SUITES with the OpenSSL names of our
+1.0.1e (ssl/tls1.h TLS1_TXT_*). They become *supported*, not default;
+the default list is a later commit of this series.
+
+Test changes taken with it, so that the tree stays green:
+- libcore 9e73d3f497461c5bd788bcfb7882e78c016e5876 (same Change-Id),
+  StandardNames only: the TLS 1.2 names move from addNeither/addRi to the
+  OpenSSL set, and CIPHER_SUITES_SSLENGINE drops *_SHA256/*_SHA384 (the
+  Harmony SSLEngine has no TLS 1.2 suites). Its SSLSocket javadoc table is
+  not taken: the 4.4 SSLSocket.java has no such table. The KitKat
+  CIPHER_SUITES_DEFAULT_SSLENGINE list does not exist, so its second loop
+  is dropped; CIPHER_SUITE_FALLBACK (6c9609af5f) stays filtered;
+- conscrypt 64a1e90e8337da9bb36370e1b2b4e654d4ddc3fb: CipherSuiteTest
+  expects CipherSuite.getByName() == null for *_SHA256/*_SHA384;
+- KitKat only: SSLSocketTest.test_SSLSocket_getSupportedCipherSuites_connect
+  enables TLSv1.2 on both sockets for the TLS 1.2-only suites, because the
+  4.4 client default protocols stop at TLSv1 (until the default-protocols commit) and OpenSSL never
+  offers such a suite below TLS 1.2; TestSSLSocketPair.connect() gains an
+  overload with the protocols.
+
+Needs the port of 2d089e18: before it, a server socket with any TLS
+1.2 suite enabled threw a NullPointerException in CipherSuite.getByName().
+
+
+911deb81199b977a7a9b0f40cca991dfc805804e
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of 3086b42, f13911b, 53360555, 0f0e96a, 8e810dd: exact asserts for the new TLS defaults
+
+Tests only. The default-list expectations of libcore 5.0/5.1 moved
+onto the 4.4 test layout and set to the defaults of this series (the
+default cipher suites and default protocols commits that follow):
+
+- 3086b42 "Exact assert for cipher suite list used by default by
+  SSLSocket": SSLSocketTest getEnabledCipherSuites/getSSLParameters and
+  SSLContextTest getDefaultSSLParameters use assertDefaultCipherSuites;
+- f13911b "Exact asserts for TLS/SSL protocols used by default":
+  SSL_SOCKET_PROTOCOLS_CLIENT_DEFAULT/_SERVER_DEFAULT and the
+  assertDefaultProtocolsClient/Server/assertSSLEngineDefaultProtocols
+  helpers (4.4 signature: the expected set is the first argument of
+  assertValid*/assertSupported*). SSLContextTest no longer passes the
+  protocols to assertValidCipherSuites (4.4 test bug);
+- 53360555 + 8e810dd: the client and server defaults are TLSv1,
+  TLSv1.1, TLSv1.2 (the RI keeps SSLv3);
+- 0f0e96a "Enable AES-GCM cipher suites by default in SSLSocket" and
+  this series' list: CIPHER_SUITES_DEFAULT (OpenSSL) = ECDHE AES-GCM, ECDHE
+  AES-CBC, RSA AES-GCM, RSA AES-CBC, renegotiation SCSV. No RC4, 3DES,
+  DES, EXPORT, MD5, DHE, DSS, static ECDH (Android 9 without ChaCha20);
+- the 5.0 isPermittedDefaultCipherSuite() backup assertion, with the
+  permitted sets of this series (key exchange RSA/ECDHE_RSA/ECDHE_ECDSA, AES-CBC/GCM,
+  MAC SHA/SHA256/SHA384);
+- befd74b "Test the default config of SSLServerSocket(Factory)" with
+  the f13911b hunk: new SSLServerSocketTest and SSLServerSocketFactoryTest,
+  so the server defaults have a test (4.4 has none).
+
+Deviation: the Harmony SSLEngine keeps its 4.4 defaults (SSLv3,
+TLSv1 from ProtocolVersion.supportedProtocols); the new TLS defaults
+change only the OpenSSL sockets. So SSL_SOCKET_PROTOCOLS_DEFAULT_SSLENGINE
+is spelled out instead of being derived from the client defaults as
+f13911b did. The SSLSocket javadoc tables of 53360555/0f0e96a are not
+taken (the 4.4 SSLSocket.java has none).
+
+These tests fail until the default cipher suites and default
+protocols commits that follow.
+
+
+1faebd1f6ac572f8fc235c29e48d41be7363a6b0
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Default cipher suites = ECDHE/RSA with AES-GCM and AES-CBC
+
+The behaviour of conscrypt 68f4753 (no short keys), 2a8db49, df17f02,
+f80cadc, 66cf73b, 5aa3d43 (forward secrecy first, one list), 5add959
+(AES-GCM by default), 30695d65 (no static ECDH), c1cc669 (no 3DES),
+42bd279 (no MD5) of 5.0, e53baea (no DSS) of 6.0, 77b758d and 035dad7
+(no RC4) of 7.0, and the DHE removal of 9.0, written as one list for
+our OpenSSL 1.0.1e:
+
+  TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+  TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+  TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+  TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+  TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
+  TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
+  TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+  TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
+  TLS_RSA_WITH_AES_128_GCM_SHA256
+  TLS_RSA_WITH_AES_256_GCM_SHA384
+  TLS_RSA_WITH_AES_128_CBC_SHA
+  TLS_RSA_WITH_AES_256_CBC_SHA
+  TLS_EMPTY_RENEGOTIATION_INFO_SCSV
+
+No ChaCha20 (not in 1.0.1e) and no DHE: the 1.0.1e client accepts any
+DH group size (Logjam). Every suite that was supported stays supported,
+so apps that enable RC4, 3DES or DHE themselves keep working. Client
+sockets, server sockets and both socket factories use this list.
+The GCM suites need TLSv1.2, which the next commit enables by default.
+
+
+8eadb68c0584182046b47d5e3ec8f25fdef8adfd
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Default protocols TLSv1, TLSv1.1, TLSv1.2 for client and server sockets
+
+The behaviour of conscrypt 1f63d2c ("Enable TLSv1.1 and TLSv1.2 by
+default for SSLSocket", 5.0) and dee4e55 ("Remove SSLv3 from default
+protocols list for TLS", 6.0): getDefaultProtocols() returns TLSv1,
+TLSv1.1, TLSv1.2. SSLv3 stays in getSupportedProtocols() and can still
+be enabled with setEnabledProtocols().
+
+Server sockets enable the same defaults instead of every supported
+protocol, as conscrypt ae2ecac ("SSLParametersImpl is the source of
+enabled cipher suites and protocols") made them: OpenSSLServerSocketImpl
+initialises enabledProtocols from getDefaultProtocols().
+
+The Harmony SSLEngine (SSLParametersImpl, ProtocolVersion) is not
+changed.
+
+
+177951f6807e8dcfdaf7793cc9f7111ed180740d
+Author: Alex Klyubin <klyubin@google.com>
+Date: Thu, 19 Dec 2013 11:10:26 -0800
+Fix test breakages due to TLSv1.2 enabled and FS preferred.
+
+Bug: 11220570
+Change-Id: Ic918e806ae1d8ea9b98c690cfabd9c3245886525
+(cherry picked from commit 9de94e4aaa6de951d1c7ca08d137d57b36d24fa3)
+
+
+7fd5591c98f9c0545bc54a94ea8ba3d794555431
+Author: Alex Klyubin <klyubin@google.com>
+Date: Mon, 13 Jan 2014 11:44:14 -0800
+Fix test breakage in Harmony SSLSessionTest.
+
+The breakage was caused by the SSLSessionTest assuming that TLS/SSL
+connections by default handshake to the SSL_RSA_WITH_RC4_128_MD5 cipher suite.
+
+Bug: 11220570
+Change-Id: Ib1ac44f83c968ec3dc7432339e1fc0f64d63733f
+(cherry picked from commit b52bc3ea9e79642c275ea6d9ac2342b5746e55c9)
+
+
+b2e584f28877437be3a62e1a78eb4f064fccb3cb
+Author: Alex Klyubin <klyubin@google.com>
+Date: Tue, 17 Dec 2013 16:00:10 -0800
+Test the length of ClientHello generated by SSLSocket.
+
+Older/unpatched F5/BIG-IP appliances are known to stall/time out
+TLS/SSL handshakes where ClientHello is contained in fragments which
+are 256 to 511 (inclusive) bytes long.
+
+Change-Id: I66eecbf56d4eeecdfdf63d8562f6079a356e474c
+(cherry picked from commit 0007cf607af1bcc958b584242bb5d8d191ee22c4)
+
+
+e3cc1fff304f1e882e83a53c64db23c3b3332b80
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of d745755, b221fc9, 342097d, 966ae8a, f67d784: SNI by default
+
+Send Server Name Indication for every client socket that has a
+usable host name, as Android 6.0 does, so that Apache HTTP and plain
+SSLSocketFactory users reach SNI-only virtual hosts with the right
+certificate. Before, only callers of setHostname() (okhttp,
+SSLCertificateSocketFactory) sent SNI.
+
+The 6.0 commits change SSLParametersImpl and Platform of the
+standalone tree; the 4.4 OpenSSLSocketImpl keeps its SNI settings
+itself, so the behaviour is ported there:
+
+- the (String host, ...) constructors keep the host in a new field
+  peerHostname (4.4 passed it to super() only);
+- getSniHostname(): an explicit setHostname() wins (null turns SNI
+  off, 966ae8a's useSni); otherwise, unless jsse.enableSNIExtension is
+  "false" (default "true", read at each handshake; any other value
+  throws, 966ae8a/b221fc9/d745755), the host the socket was created
+  with or the wrapped socket's host. Never getPeerHostName() or
+  getInetAddress().getHostName(), which can do a reverse DNS lookup;
+- SSL_set_tlsext_host_name only for names that
+  AddressUtils.isValidSniHostname() accepts: a dot, not an IP literal
+  (342097d; RFC 6066 section 3); this also applies to setHostname();
+- AddressUtils (342097d + the regex matcher of f67d784) and its test,
+  Platform.isLiteralIpAddress() = InetAddress.isNumeric() (no lookup),
+  plus cases for the literal forms that contain a dot.
+
+The session cache key (getPeerHostName()) and the host passed to the
+trust manager (wrappedHost) are unchanged.
+
+
+6dc852079dbf020701282a81eaf2661c7c45e986
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+NULL checks in NativeCrypto_SSL_get_ciphers
+
+The port of conscrypt 2d089e18 (libcore/0002) added
+NativeCrypto_SSL_get_ciphers as upstream wrote it: neither the
+NewLongArray result nor the GetLongArrayElements pointer was checked, so
+an allocation failure would write through NULL (a native crash) instead
+of leaving the OutOfMemoryError for the caller. Both now return NULL
+with the exception pending. No test: the failure needs an exhausted
+Java heap.
+
+
+3d78a45dfe9bfb2968e474ab17abdee20acd3408
+Author: Alex Klyubin <klyubin@google.com>
+Date: Wed, 12 Nov 2014 15:14:06 -0800
+Basic library for parsing TLS/SSL ClientHellos in tests.
+
+CTS tests in libcore assert certain properties of TLS/SSL and HTTPS
+stacks, but they do not check whether these are correctly reflected
+in the underlying TLS/SSL traffic generated by these stacks.
+
+This basic TLS wire-protocol library will enable CTS tests to inspect
+in detail ClientHello messages, such as which protocol is being
+signalled as the higest supported by the client, which cipher suites
+are enabled, whether SNI extension is provided and set to the correct
+value.
+
+As an example, in this CL I switched one test in SSLSocketTest to
+this library.
+
+Change-Id: I93251dd873a78ec7f6caa704b71f5fa0ecf2c2f2
+(cherry picked from commit fb30da617fb979e7ae98c5a22b926aa15c6f2502)
+
+
+b1e677f0ecc1df6543294bc2697279c5955c895b
+Author: Alex Klyubin <klyubin@google.com>
+Date: Tue, 2 Dec 2014 11:15:42 -0800
+Add SSLSocket tests which inspect emitted ClientHello fields.
+
+This CL adds basic tests which capture the ClientHello emitted by
+SSLSocket and assert that the various fields are as expected. In
+particular, this CL adds tests for:
+* client protocol version,
+* cipher suite list,
+* compression methods,
+* server_name extension (SNI).
+
+Change-Id: I387c44363ad26f064885f9bfa28572da37871078
+(cherry picked from commit b1fe85cc976c676eb50ff886596c93e04fd71d82)
+
+
+962a022d3bb3037ca519f767cc7011feecd9b69b
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+SNI tests on the ClientHello capture of b1fe85c
+
+Tests first for SNI by default (the behaviour of conscrypt d745755,
+b221fc9, 342097d, 966ae8a, f67d784). The capture helper of 0007cf6 /
+b1fe85c now takes a ClientSocketMaker, so a test can make the client
+socket in any way; upstream's wrapping client with
+"localhost.localdomain" stays the default.
+
+- createSocket(String host, ...) (both String constructors) sends SNI
+  with that host; the test name is put into libcore's InetAddress cache,
+  so no DNS is needed;
+- an InetAddress socket, a "127.0.0.1" socket, a socket wrapped with an
+  IPv4/IPv6 literal, and setHostname("127.0.0.1") send no SNI
+  (RFC 6066 section 3);
+- a wrapped socket with an IP-literal host leaves the peer InetAddress
+  unresolved (no reverse DNS on the SNI path);
+- jsse.enableSNIExtension=false sends no SNI, but an explicit
+  setHostname() still does;
+- setHostname() wins over the wrapped host; setHostname(null) turns SNI
+  off.
+
+
+3d3f477839e17f7a42f43e61b6738daf23aa08e9
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Tests for the intermediate CA cache, index duplicates and session reuse
+
+The three picks (cm-11 02e4d22, 5549787, 3f575a6 = conscrypt
+04e7d1d, 4bdc877, 5af5e93) carry no tests upstream. These are tests
+for their behaviour:
+
+- TrustManagerImplTest.testLearnedIntermediateIsNotTrustAnchor
+  (02e4d22): an intermediate CA with an IP name constraint (10/8) is
+  learned from a valid chain; afterwards a leaf outside the constraint
+  (192.168.0.1) is still rejected, with and without the intermediate in
+  the presented chain, while a short chain inside it is still
+  completed. Before 02e4d22 the learned intermediate became a trust
+  anchor, whose own constraints PKIX does not apply;
+- TrustManagerImplTest.testLearnedIntermediateCompletesChainToRoot
+  (02e4d22): the assertions of testGetFullChain (a chain completed from
+  the learned intermediate ends at the root) on a directly constructed
+  TrustManagerImpl. testGetFullChain takes its trust manager from the
+  default provider, which on host Dalvik is the jarjar'd
+  com.android.org.conscrypt class, so its instanceof check fails there
+  before the chains are compared;
+- TrustedCertificateIndexTest (5549787): indexing one certificate many
+  times stores it once; two different CAs with the same subject are
+  both kept and each leaf finds its own issuer;
+- NativeCryptoTest.test_SSL_session_reused (3f575a6): NULL throws, a
+  new SSL and a full handshake report false, a resumed session reports
+  true on both sides, and a session offered to a server that cannot
+  resume it reports false;
+- SSLSocketTest.test_SSLSocket_sessionReuse_onlyWhenResumed (3f575a6):
+  with the same wrapped host and port, the client keeps its cached
+  session object only when the server resumes it, and a server that
+  cannot resume gets a new session that then replaces the cached one.
+
+
+63f3c704ed0f894a5926fb0e868fb1fb8c412c5f
+Author: Alex Klyubin <klyubin@google.com>
+Date: Fri, 21 Nov 2014 14:42:37 -0800
+Assert finite default timeout for TLS/SSL sessions.
+
+This makes CTS tests expect 8 hours as the default timeout for TLS/SSL
+sessions. Prior to this change, sessions were expected to not time out
+by default.
+
+(cherry picked from commit 4e1404f2017dc7db05b69ecad241f78c5bb1a4ee)
+
+Bug: 18369043
+Bug: 18370076
+Change-Id: I09ae9ee91df2fb4bb2e8cc812127dc9f05a14696
+(cherry picked from commit 571815deb03bd0e3ed8497160e489c16c72d67a2)
+
+
+6d8a90df2b004a7e1f3b8a483a837ddac352c255
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of 4314dcb: time out TLS/SSL sessions after 8 hours by default
+
+Android 5.1 behaviour. Before this change the
+client and server session contexts had timeout 0, so a cached session
+(and its master secret) stayed resumable for as long as the process
+lived. Now both contexts default to 8 h, as in conscrypt 4314dcb
+(= e5992c84, Bug 18369043/18370076), and OpenSSLSessionImpl.isValid()
+treats a session as expired once its age reaches the timeout, or when
+its age is negative (system clock moved backwards).
+
+The conscrypt patch (src/main/java/...) applies to crypto/src/main/java
+except the isValid() hunk, whose 5.x context has an @Override line the
+4.4 file lacks; that hunk is taken verbatim by hand. setSessionTimeout()
+and timeout 0 (no expiry) work as before.
+
+The CTS expectation is libcore 571815deb (TestSSLContext
+EXPECTED_DEFAULT_SSL_SESSION_CACHE_TIMEOUT = 8 * 3600), picked before
+this commit.
+
+
+83549ce1d6a2e34f062c3679a24d583ffc7eaa32
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+URLConnectionTest SSL fallback over TLSv1 with TLS_FALLBACK_SCSV
+
+libcore 6c9609af5f (libcore/0001) rewrote testSslFallback for
+okhttp c3f6560, whose KitKat fallback retries over SSLv3 with
+TLS_FALLBACK_SCSV, against a server that speaks only SSLv3. The
+okhttp series (external_okhttp/0001-0003) retries over TLSv1 instead,
+as Android 6/7 do, so the test follows that shape:
+
+- testSslFallback: the server speaks only TLSv1, the protocol of the
+  retry, so the SCSV does not trigger its inappropriate_fallback check
+  (the client's highest version equals the server's). The retry is
+  TLSv1; the first socket has the default client protocols
+  (StandardNames.SSL_SOCKET_PROTOCOLS_CLIENT_DEFAULT) and no SCSV; the
+  retry socket has exactly {TLSv1} and the first socket's suites plus
+  TLS_FALLBACK_SCSV;
+- testSslFallback_rejectedByTls12Server (new): the first handshake
+  fails, and the server supports TLSv1.2, so it must reject the TLSv1
+  retry with the inappropriate_fallback alert. This shows that the
+  SCSV reaches the server; without it the retry would succeed over
+  TLSv1 (the downgrade the SCSV prevents).
+
+Both fail before the okhttp series: the SSLv3 retry finds no SSLv3 on
+the server, and no SCSV is sent.
+
+
+4909271b56ca67595fda9be8d383ceef01c987dc
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Cycle guard for the learned-intermediate loop of 02e4d22 (TrustManagerImpl)
+
+cm-11 02e4d22 (= conscrypt 04e7d1d, libcore/0015) caches the
+intermediates of every validated chain in intermediateIndex and, in
+step 2 of cleanupCertChainAndFindTrustAnchors, appends the cached
+issuer of the last certificate until there is none. The loop has no
+"already used" check. When two cached intermediates issue each other
+(a cross-signed pair) and the index returns them first for their
+subjects, the walk never ends: the chain array doubles until the VM
+runs out of memory. cm-11 and AOSP 6.0.1 ship the loop in this form;
+Android 7.0 replaced it with a path builder that keeps a set of used
+certificates.
+
+This keeps the 4.4 loop and adds such a set: it starts with the
+certificates of the presented chain that step 1 ordered, and the walk
+stops at the first certificate it has already used. Steps 3 and 5 then
+run as before on the chain built so far. The walk takes the first
+cached issuer only and does not backtrack, so a leaf whose first cached
+issuer leads into the cycle is rejected (trust anchor not found) where
+7.0 would try another issuer; before this change the same check never
+returned.
+
+Test: TrustManagerImplTest.testLearnedIntermediateCrossSignedPairTerminates.
+CAs I and J cross-sign each other (I_J, J_I) and I also has a
+certificate from the trusted root (I_R). The valid chain L, I_J, J_I,
+I_R teaches the trust manager I_J, J_I and I_R in that order, so the
+bare leaf L is completed as L, I_J, J_I, I_J, ... The check runs in a
+worker thread with a 60 s limit; before this change it does not
+terminate, now it fails with a CertificateException, and the chains
+through I_R still validate.
+
+
+b17d311ba637831a71f1707e431a3838ad8fd669
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+jsse.enableSNIExtension other than true/false keeps SNI on
+
+The SNI-by-default port (libcore/0013, conscrypt 966ae8a) threw a RuntimeException
+from every client handshake when jsse.enableSNIExtension held any value
+other than "true" or "false". KitKat never read the property, so an app
+that set it to some other value would lose every TLS connection after
+the upgrade, and the unchecked exception escapes callers that catch
+only IOException (okhttp, many app HTTP stacks).
+
+Now "true" and "false" (any case) work as before, and any other value
+keeps SNI on, the default, with one warning per process
+(System.logW).
+
+Tests (SSLSocketTest, on the ClientHello capture of 0012):
+- test_SSLSocket_SNI_propertyIgnoresCase: TRUE/True/true send SNI,
+  FALSE/False do not;
+- test_SSLSocket_SNI_invalidPropertyKeepsSniOn: "yes", "0", "",
+  " true" send SNI and the handshake starts (failed before: the client
+  thread threw the RuntimeException);
+- test_SSLSocket_SNI_setHostnameNotFqdn: setHostname("localhost") and
+  setHostname("") send no SNI (isValidSniHostname wants a dot).
+
+
+c8644000599ede7c30771c147a00c971c5f09391
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Do not offer a cached client session of a lower protocol version
+
+OpenSSL 1.0.1's SSL_set_session switches the SSL to the protocol
+version of the session it is given (ssl/ssl_sess.c, SSL_set_session ->
+SSL_set_ssl_method). OpenSSLSocketImpl.getCachedClientSession offered a
+cached session whenever its protocol was enabled at all, so a session
+cached over TLSv1 (by KitKat before the TLS 1.2 defaults of libcore/0006 and
+persisted by SSLSessionCache, e.g. SSLCertificateSocketFactory and
+AndroidHttpClient, or made once by a socket with only TLSv1 enabled)
+made the next ClientHello a TLSv1 one. If the server resumed it, the
+connection stayed on TLSv1; if it never resumes, every full handshake
+cached the next TLSv1 session, so the host stayed on TLSv1 for good.
+
+getCachedClientSession now also skips a session whose protocol is
+below the highest enabled protocol. A socket whose enabled protocols
+stop at the session's version still resumes it; that includes okhttp's
+fallback retry (TLSv1 + TLS_FALLBACK_SCSV), which enables only TLSv1.
+Cost: a socket with the TLS 1.2 defaults against a server that only
+speaks TLSv1 makes a full handshake each time instead of resuming.
+
+Test: SSLSocketTest.test_SSLSocket_sessionReuse_lowerProtocolNotOffered
+(TLSv1 session cached by a {TLSv1} client of the same context and
+resumed by the next {TLSv1} client; a client with the defaults then
+negotiates TLSv1.2 with a new session, which is resumed next). Before
+this change the default client resumed the TLSv1 session.
+
+
+331e2fcf6b02d40411fc4cd2081349f23983e5a3
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Drop the unused AddressUtils.isLiteralIpAddress
+
+The SNI-by-default port (libcore/0013) copied AddressUtils from Android 6.0 whole,
+including isLiteralIpAddress with its 2 KB IPv4/IPv6 regex and the
+cached Pattern, and AddressUtilsTest's five test_isLiteralIpAddress_*
+methods. Nothing in production calls it: isValidSniHostname rejects IP
+literals through Platform.isLiteralIpAddress (InetAddress.isNumeric, no
+lookup), which is what 6.0 does on Android too. Removed with its tests;
+AddressUtilsTest keeps the 7 isValidSniHostname tests.
+
+
+8f6018a2248ba861050acace600429ee37464d72
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Tests - SSLv3 and RC4 stay usable when an app enables them explicitly
+
+Layer A changes only the defaults: SSLv3 and RC4 suites leave
+the default protocols and cipher suites but stay supported. No test so
+far completed a handshake with explicitly enabled SSLv3 (the SCSV test
+test_SSLSocket_sendsTlsFallbackScsv_InappropriateFallback_Failure
+enables SSLv3 but expects the handshake to fail), and RC4 was covered
+only as one suite among all in getSupportedCipherSuites_connect.
+
+New SSLSocketTest cases on the default AndroidOpenSSL test context:
+- test_SSLSocket_legacyOptIn_SSLv3: SSLv3 enabled on both ends
+  negotiates SSLv3; a client with the default protocols fails against
+  an SSLv3-only server.
+- test_SSLSocket_legacyOptIn_RC4: SSL_RSA_WITH_RC4_128_SHA enabled on
+  both ends negotiates that suite over TLSv1.2; a client with the
+  default suites fails against an RC4-only server.
+
+Tests only; no product change.
+
+
+9a1b45314d2afbc62cb795a4d0557435d6d65f92
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Port of 9ca6641, 978e2e1: SSL_MODE bits and SSL_OP_TLSEXT_PADDING of OpenSSL 1.0.1u
+
+This series moved external/openssl to OpenSSL 1.0.1u
+(external_openssl/0001-0003). Its ssl.h numbers the SSL_MODE bits as
+1.0.1j does: SSL_MODE_SEND_FALLBACK_SCSV is 0x80 (upstream), and the
+Android handshake_cutthrough patch was moved to 0x200, the value of
+Android 5.1, because 1.0.1u uses 0x20 for SSL_MODE_SEND_CLIENTHELLO_TIME.
+NativeCrypto still had the KitKat 1.0.1e values (cut-through 0x20,
+SCSV 0x200, from 6c9609af5f): the TLS_FALLBACK_SCSV pseudo-suite turned
+on cut-through instead of sending the SCSV, and the NPN test looked for
+the wrong bit.
+
+This takes the constants of conscrypt 9ca6641 ("Track upgrade to
+OpenSSL 1.0.1j", Android 5.1): SCSV 0x80, cut-through 0x200.
+SSL_MODE_CBC_RECORD_SPLITTING (0x100) is not added: our OpenSSL does not
+have the 5.1 patch that defines it.
+
+It also takes conscrypt 978e2e1 ("Assert that the padding extension is
+enabled by default"): SSL_OP_TLSEXT_PADDING (0x10) and its assert in
+NativeCryptoTest.test_SSL_new. In 1.0.1u, SSL_OP_ALL (set by
+SSL_CTX_new in the JNI) includes SSL_OP_TLSEXT_PADDING, so a ClientHello
+of 256-511 bytes, which old F5 load balancers stall on, is padded to 512
+bytes (RFC 7685), as in Android 5.0+. The new test
+SSLSocketTest.test_SSLSocket_ClientHello_padding checks it on the wire:
+a short ClientHello has no padding extension, and the same ClientHello
+with a long SNI host name (about 384 bytes unpadded) carries it and is
+at least 512 bytes long.
+
+Every other SSL_OP_*/SSL_VERIFY_* constant NativeCrypto mirrors has the
+same value in the 1.0.1u headers.
+
+
+128ccd8f29c4db1d12661a0661ef8ca4afbafec6
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+getSupportedCipherSuites_connect expects DHE to fail from OpenSSL to the Harmony server
+
+Since OpenSSL 1.0.1n (Logjam, CVE-2015-4000) the client rejects a
+Diffie-Hellman group of fewer than 768 bits for a non-export DHE suite
+(SSL3_CHECK_CERT_AND_ALGORITHM "dh key too small"). The Harmony JSSE
+server (org.conscrypt.ServerHandshakeImpl) always uses the fixed 512-bit
+prime of DHParameters, so with OpenSSL 1.0.1u an AndroidOpenSSL client
+cannot connect to a HarmonyJSSE server over the 8 non-export DHE suites
+(SSL_DHE_{RSA,DSS}_WITH_{DES,3DES_EDE}_CBC_SHA,
+TLS_DHE_{RSA,DSS}_WITH_AES_{128,256}_CBC_SHA). Export DHE suites keep
+the 512-bit export limit and still connect.
+
+Android 5.0 removed the Harmony provider, so upstream never tests this
+pair. The test now expects these handshakes to fail, the way it already
+expects SHA-256 suites to fail on the RI, so it checks that the client
+refuses the weak group. The other provider pairs are unchanged, and DHE
+stays out of the default cipher suites.
+
+
+8127c3b3a12e105d2ba2100c4f78eaa7759b04d5
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+[PATCH 25/31] ssl.SocketFactory.provider = KktlsDefaultSSLSocketFactory, standalone Conscrypt when installed
+
+The default SSLSocketFactory becomes io.github.hsw.kktls.KktlsDefaultSSLSocketFactory, a new class in luni, so it is in
+core.jar (Dalvik) and core-libart.jar (ART) on the boot class path, where SSLSocketFactory.getDefault() needs it.
+It uses standalone Conscrypt (BoringSSL, TLS 1.3) when /system/framework/kktls-conscrypt.jar exists, loaded together
+with kktls-sslfilter.jar and libkktls_conscrypt_jni.so by its own PathClassLoader (never boot jars, so an app's own
+Conscrypt is not shadowed), unless the system property persist.kktls.conscrypt is 0. Otherwise, and if Conscrypt fails
+to load (logged once per process), it is the platform OpenSSLSocketFactoryImpl, the previous value: without the
+Conscrypt files nothing changes. Before its loader can open libkktls_conscrypt_jni.so, the factory checks the
+library's ELF header: every PT_LOAD segment must end within the file, else it is a load failure as above. The 4.4
+linker maps the segments without that check, so a truncated library would kill the process with SIGBUS. On ARM the
+factory also needs NEON before that loader exists (AT_HWCAP of /proc/self/auxv, else the Features line of
+/proc/cpuinfo; neither readable counts as no NEON): the aar's armeabi-v7a library is built with NEON as its baseline,
+so on a CPU or kernel without NEON the load would kill the process with SIGILL. Without NEON it is a load failure as
+above. libkktls_compat.so (Jelly Bean 4.1 and 4.2 only) gets the same ELF check when it exists. A load failure, or a
+failure to make the Conscrypt factory, is kept for the process: no retry. The same source is the hook of the Android
+4.1-4.3 libcore series, where it falls back to org.apache.harmony.xnet.provider.jsse.OpenSSLSocketFactoryImpl and
+takes the inner factory of Conscrypt's KitKat adapter, whose sockets need 4.4's
+com.android.org.conscrypt.OpenSSLSocketImpl; on 4.4 both stay as before. Only this property changes: the
+security.provider order and ssl.ServerSocketFactory.provider stay as they are.
+
+
+e0dc0830ba982a4f172d4ec8d3049091642c65ea
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+[PATCH 31/31] Tests - tighter assertions and missing cases of the series
+
+Review of this series; tests only.
+
+SSLSocketTest:
+- test_SSLSocket_ClientHello_padding asserts the padded ClientHello is
+  exactly 512 bytes (OpenSSL 1.0.1u pads the handshake message to
+  0x200), not at least 512.
+- getSupportedCipherSuites_connect: the non-export DHE suites from the
+  AndroidOpenSSL client to the HarmonyJSSE server (libcore/0024) must
+  now fail in the client with SSLHandshakeException "dh key too small"
+  (OpenSSL's Logjam check against the 512-bit group); before, any
+  exception counted as the expected failure.
+- handshakeWrapped (session reuse tests) uses 30 s socket and future
+  timeouts, so a stalled handshake fails the test instead of the run.
+  test_SSLSocket_sessionReuse_onlyWhenResumed stays a guard test: it
+  passes before and after cm-11 3f575a6.
+- test_SSLSocket_SNI_ipLiteral_noReverseDns is renamed
+  test_SSLSocket_SNI_wrappedIpLiteral_noReverseDns: it covers a wrapped
+  socket only and passed before the SNI-by-default port too. New
+  test_SSLSocket_SNI_inetAddress_noReverseDns: for a platform socket
+  created with an InetAddress, the SNI helper returns null and does not
+  resolve the peer's name (the handshake still does, for the session
+  cache key, as in 4.4 and 6.0, so the helper is called directly).
+- The ClientHello capture helper (upstream 0007cf6/b1fe85c) no longer
+  races: the reading task closed the accepted socket itself, so the
+  client could fail and cancel the reading future before call()
+  returned, and get() threw CancellationException although the
+  ClientHello had been read (seen on the single-vCPU emulator). The
+  test thread now closes it after get(). A client that fails before
+  sending a ClientHello is reported with its own exception: the
+  IOException its startHandshake() ended with (swallowed as expected
+  before) becomes the cause of the helper's exception, so a
+  CancellationException never hides why nothing was captured. New
+  test_SSLSocket_ClientHello_captureReportsEarlyClientFailure (a never
+  connected socket; failed with CancellationException before).
+
+SSLSocketFactoryTest.test_SSLSocketFactory_getDefault_isProviderClass:
+getDefault() is the class named by ssl.SocketFactory.provider whenever
+that class is loadable (libcore/0025 names the layer-D wrapper;
+getDefault() falls back silently if it cannot create it).
+
+URLConnectionTest.testSslFallback_socketWithoutScsvSupport: okhttp's
+TLSv1 retry with a socket that does not list TLS_FALLBACK_SCSV as
+supported (a delegating ScsvHidingSSLSocket around the platform socket)
+goes out without it and connects (the c3f6560 branch that had no
+runtime test). A HarmonyJSSE client factory cannot serve here: its
+createSocket(Socket, host, port, autoClose) throws a
+NullPointerException on 4.4 (SSLSocketWrapper initialises its transport
+in the superclass constructor before the wrapped socket is set).
+
+TrustManagerImplTest.testLearnedIntermediateCrossSignedPairTerminates:
+the bare leaf and the chain ending in the cross-signed cycle must
+terminate within 60 s and be either rejected or accepted with a trusted
+chain from the leaf to the root (a valid path through I_R exists; the
+4.4 walk rejects it, a backtracking builder may accept it). The worker
+thread is shared by a runWithin helper.
+
+
+a34f29b1042f9aaf3fffb01a95fd982e535b4876
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 18:07:29 -0300
+SMI: require explicit opt-in for experimental Conscrypt TLS 1.3
+
+

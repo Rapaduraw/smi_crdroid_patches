@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<manifest>
+    <remote fetch="https://github.com/" name="smi-github" />
+    <project name="HazouPH/android_device_motorola_smi" path="device/motorola/smi" remote="smi-github" revision="cm-11.0" />
+    <project name="HazouPH/android_hardware_ti_wlan" path="hardware/ti/wlan-intel" remote="smi-github" revision="master" />
+    <project name="HazouPH/android_kernel_motorola_smi" path="kernel/motorola/smi" remote="smi-github" revision="master" />
+    <project name="HazouPH/android_vendor_motorola_smi" path="vendor/motorola/smi" remote="smi-github" revision="cm-11.0" />
+    <project name="HazouPH/android_vendor_intel_houdini" path="vendor/intel/houdini" remote="smi-github" revision="master" />
+    <project groups="pdk" name="platform/external/libdrm" path="external/libdrm" remote="aosp" revision="refs/tags/android-7.1.2_r36" />
+    <project groups="intel" name="HazouPH/android_hardware_intel_common_libmix" path="hardware/intel/common/libmix" remote="smi-github" revision="cm-14.1" />
+    <project groups="intel" name="platform/hardware/intel/common/libstagefrighthw" path="hardware/intel/common/libstagefrighthw" remote="aosp" revision="refs/tags/android-7.1.2_r36" />
+    <project name="HazouPH/android_hardware_intel_common_libva" path="hardware/intel/common/libva" remote="smi-github" revision="cm-14.1" />
+    <project groups="intel" name="LineageOS/android_hardware_intel_common_libwsbm" path="hardware/intel/common/libwsbm" remote="smi-github" revision="cm-14.1" />
+    <project groups="intel" name="HazouPH/android_hardware_intel_common_omx-components" path="hardware/intel/common/omx-components" remote="smi-github" revision="LOS-11.0" />
+    <project name="HazouPH/android_hardware_intel_wrs_omxil_core" path="hardware/intel/common/wrs_omxil_core" remote="smi-github" revision="master" />
+    <project groups="intel" name="HazouPH/android_hardware_intel_img_psb_video" path="hardware/intel/img/psb_video" remote="smi-github" revision="cm-14.1" />
+    <remove-project name="LineageOS/android_dalvik" />
+    <project name="HazouPH/android_dalvik" path="dalvik" remote="smi-github" revision="cm-11.0IA" />
+    <remove-project name="LineageOS/android_external_ffmpeg" />
+    <project name="LineageOS/android_external_ffmpeg" path="external/ffmpeg" remote="smi-github" revision="cm-14.1" />
+    <remove-project name="LineageOS/android_external_stagefright-plugins" />
+    <project name="HazouPH/android_external_stagefright-plugins" path="external/stagefright-plugins" remote="smi-github" revision="cm-11.0-ffmpeg3.0" />
+    <remove-project name="LineageOS/android_frameworks_rs" />
+    <project name="HazouPH/android_frameworks_rs" path="frameworks/rs" remote="smi-github" revision="cm-11.0IA" />
+    <project clone-depth="1" groups="pdk,linux,x86" name="LineageOS/android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" remote="smi-github" revision="cm-14.1" />
+<remove-project name="LineageOS/android_external_tinyalsa" /></manifest>

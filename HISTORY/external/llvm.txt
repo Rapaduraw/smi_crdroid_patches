@@ -1,0 +1,21 @@
+36712bf3b8a332033aa2a7f706f610291f052eac
+Author: James Rose <james.rose@intel.com>
+Date: Thu, 29 Aug 2013 09:27:42 -0600
+Renderscript: Improve 3x vector code generation
+
+BZ: 134349
+
+Changes to improve code generation for 3 wide integer vector operations.
+These changes help slightly improve scores on ComputeBenchmark.
+
+Change-Id: If4e59e6e9a63e476826e961fbc96139dc4cacc02
+Category: aosp improvement
+Domain: AOSP-RenderScript
+Origin: internal
+Upstream-Candidate: yes
+Orig-ABT-Change-Id: Id5f1d5230ddf8696f797da9df40eb113be088a5a
+Author: Paul Redmond
+Submitter: James Rose
+Signed-off-by: James Rose <james.rose@intel.com>
+
+

@@ -1,0 +1,10 @@
+3b462341c434b61330a4920fe98917a253e96f83
+Author: Julian Winkler <julian.winkler1@web.de>
+Date: Mon, 18 Sep 2017 20:55:11 +0200
+add wpa_supplicant patch to workaround some wifi problems
+
+- Workaround a problem where android (4,4?, 5.0+) prefixes wpa_supplicant commands with IFNAME=wlan0 while writing to non global control socket. No connection drops anymore
+
+Change-Id: Ib8e7235c801b47c4f0ac7ce8c6e304554e146642
+
+

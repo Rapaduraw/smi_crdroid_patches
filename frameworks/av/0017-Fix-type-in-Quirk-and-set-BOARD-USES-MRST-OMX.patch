@@ -1,0 +1,32 @@
+From 6d4137a7c0f856799fa2d40618a9c7de705b6198 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 00:59:55 +0200
+Subject: [PATCH] Fix type in Quirk and set BOARD_USES_MRST_OMX
+
+Change-Id: I5d05c6b0c83b8cd7190bea8a4b02d52a452532a3
+---
+ media/libstagefright/OMXCodec.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/media/libstagefright/OMXCodec.cpp b/media/libstagefright/OMXCodec.cpp
+index e6c419689f7bf420d646a0b5794afbeed61780d5..bb9a8cfdb25fb64b17dd8da04efb2df4fe3292c9 100644
+--- a/media/libstagefright/OMXCodec.cpp
++++ b/media/libstagefright/OMXCodec.cpp
+@@ -395,7 +395,7 @@ uint32_t OMXCodec::getComponentQuirks(
+         quirks |= kOutputBuffersAreUnreadable;
+     }
+     if (list->codecHasQuirk(
+-                index, "requies-loaded-to-idle-after-allocation")) {
++                index, "requires-loaded-to-idle-after-allocation")) {
+         quirks |= kRequiresLoadedToIdleAfterAllocation;
+     }
+     if (list->codecHasQuirk(
+@@ -3602,7 +3602,7 @@ status_t OMXCodec::freeBuffersOnPort(
+     for (size_t i = buffers->size(); i-- > 0;) {
+         BufferInfo *info = &buffers->editItemAt(i);
+ 
+-#ifdef MTK_HARDWARE
++#if defined(BOARD_USES_MRST_OMX) || defined(MTK_HARDWARE)
+         if (onlyThoseWeOwn && (info->mStatus == OWNED_BY_COMPONENT || info->mStatus == OWNED_BY_CLIENT)) {
+ #else
+         if (onlyThoseWeOwn && info->mStatus == OWNED_BY_COMPONENT) {

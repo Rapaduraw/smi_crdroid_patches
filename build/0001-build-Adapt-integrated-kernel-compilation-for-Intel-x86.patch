@@ -1,0 +1,118 @@
+From ecd0b7301e26b20ef8d98d11793d018981fcd26a Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 15:59:07 -0300
+Subject: [PATCH] build: Adapt integrated kernel compilation for Intel x86
+
+---
+ core/combo/TARGET_linux-x86.mk |  1 +
+ core/tasks/kernel.mk           | 47 +++++++++++++++++++++++++++++++++---------
+ 2 files changed, 38 insertions(+), 10 deletions(-)
+
+diff --git a/core/combo/TARGET_linux-x86.mk b/core/combo/TARGET_linux-x86.mk
+index d5772b1cd7eb6d0e219ebb95730ddc44984967a4..2a4d962aef0fb1828a09f16e9abca5e11a52f57c 100644
+--- a/core/combo/TARGET_linux-x86.mk
++++ b/core/combo/TARGET_linux-x86.mk
+@@ -91,6 +91,7 @@ TARGET_GLOBAL_CFLAGS += \
+ 			-O2 \
+ 			-Ulinux \
+ 			-Wa,--noexecstack \
++-Wno-missing-field-initializers \
+ 			-Werror=format-security \
+ 			-D_FORTIFY_SOURCE=2 \
+ 			-Wstrict-aliasing=2 \
+diff --git a/core/tasks/kernel.mk b/core/tasks/kernel.mk
+index f62e0625569ea29b9461ec592e05224325d79774..6a4f91097bfc29734d4bb69976519520954b929b 100644
+--- a/core/tasks/kernel.mk
++++ b/core/tasks/kernel.mk
+@@ -126,12 +126,26 @@ KERNEL_HEADERS_INSTALL := $(KERNEL_OUT)/usr
+ KERNEL_MODULES_INSTALL := system
+ KERNEL_MODULES_OUT := $(TARGET_OUT)/lib/modules
+ 
++KERNEL_MODULE_STRIP := $(ARM_EABI_TOOLCHAIN)/arm-eabi-strip
++
++ifeq ($(TARGET_ARCH),x86)
++    KERNEL_TOOLCHAIN_PREFIX ?= i686-linux-android-
++
++    ifneq ($(TARGET_KERNEL_CUSTOM_TOOLCHAIN),)
++        KERNEL_TOOLCHAIN_PATH := $(TARGET_KERNEL_CUSTOM_TOOLCHAIN)/$(KERNEL_TOOLCHAIN_PREFIX)
++    else
++        KERNEL_TOOLCHAIN_PATH := $(abspath $(TARGET_TOOLS_PREFIX))
++    endif
++
++    KERNEL_MODULE_STRIP := $(KERNEL_TOOLCHAIN_PATH)strip
++endif
++
+ define mv-modules
+     mdpath=`find $(KERNEL_MODULES_OUT) -type f -name modules.order`;\
+     if [ "$$mdpath" != "" ];then\
+         mpath=`dirname $$mdpath`;\
+         ko=`find $$mpath/kernel -type f -name *.ko`;\
+-        for i in $$ko; do $(ARM_EABI_TOOLCHAIN)/arm-eabi-strip --strip-unneeded $$i;\
++        for i in $$ko; do $(KERNEL_MODULE_STRIP) --strip-unneeded $$i;\
+         mv $$i $(KERNEL_MODULES_OUT)/; done;\
+     fi
+ endef
+@@ -162,16 +176,27 @@ ifeq ($(TARGET_ARCH),arm)
+     endif
+     ifneq ($(TARGET_KERNEL_CUSTOM_TOOLCHAIN),)
+         ifeq ($(HOST_OS),darwin)
+-            ARM_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ANDROID_BUILD_TOP)/prebuilt/darwin-x86/toolchain/$(TARGET_KERNEL_CUSTOM_TOOLCHAIN)/bin/arm-eabi-"
++            KERNEL_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ANDROID_BUILD_TOP)/prebuilt/darwin-x86/toolchain/$(TARGET_KERNEL_CUSTOM_TOOLCHAIN)/bin/arm-eabi-"
+         else
+-            ARM_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ANDROID_BUILD_TOP)/prebuilt/linux-x86/toolchain/$(TARGET_KERNEL_CUSTOM_TOOLCHAIN)/bin/arm-eabi-"
++            KERNEL_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ANDROID_BUILD_TOP)/prebuilt/linux-x86/toolchain/$(TARGET_KERNEL_CUSTOM_TOOLCHAIN)/bin/arm-eabi-"
+         endif
+     else
+-        ARM_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ARM_EABI_TOOLCHAIN)/arm-eabi-"
++        KERNEL_CROSS_COMPILE:=CROSS_COMPILE="$(ccache) $(ARM_EABI_TOOLCHAIN)/arm-eabi-"
+     endif
+     ccache = 
+ endif
+ 
++ifeq ($(TARGET_ARCH),x86)
++    ifneq ($(USE_CCACHE),)
++        ccache := $(shell which ccache)
++        ifeq ($(ccache),)
++            ccache := $(firstword $(wildcard $(ANDROID_BUILD_TOP)/prebuilts/misc/$(HOST_PREBUILT_EXTRA_TAG)/ccache/ccache $(ANDROID_BUILD_TOP)/prebuilts/misc/$(HOST_PREBUILT_TAG)/ccache/ccache))
++        endif
++    endif
++    KERNEL_CROSS_COMPILE := CROSS_COMPILE="$(strip $(ccache) $(KERNEL_TOOLCHAIN_PATH))"
++    ccache :=
++endif
++
+ ifeq ($(HOST_OS),darwin)
+   MAKE_FLAGS := C_INCLUDE_PATH=$(ANDROID_BUILD_TOP)/external/elfutils/libelf
+ endif
+@@ -185,16 +210,18 @@ $(KERNEL_OUT):
+ 	mkdir -p $(KERNEL_MODULES_OUT)
+ 
+ $(KERNEL_CONFIG): $(KERNEL_OUT)
+-	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) VARIANT_DEFCONFIG=$(VARIANT_DEFCONFIG) SELINUX_DEFCONFIG=$(SELINUX_DEFCONFIG) $(KERNEL_DEFCONFIG)
++	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) VARIANT_DEFCONFIG=$(VARIANT_DEFCONFIG) SELINUX_DEFCONFIG=$(SELINUX_DEFCONFIG) $(KERNEL_DEFCONFIG)
+ 
+ $(KERNEL_OUT)/piggy : $(TARGET_PREBUILT_INT_KERNEL)
+ 	$(hide) gunzip -c $(KERNEL_OUT)/arch/$(TARGET_ARCH)/boot/compressed/piggy.gzip > $(KERNEL_OUT)/piggy
+ 
+ TARGET_KERNEL_BINARIES: $(KERNEL_OUT) $(KERNEL_CONFIG) $(KERNEL_HEADERS_INSTALL)
+-	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) $(TARGET_PREBUILT_INT_KERNEL_TYPE)
+-	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) dtbs
+-	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) modules
+-	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) INSTALL_MOD_PATH=../../$(KERNEL_MODULES_INSTALL) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) modules_install
++	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) $(TARGET_PREBUILT_INT_KERNEL_TYPE)
++ifneq ($(TARGET_ARCH),x86)
++	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) dtbs
++endif
++	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) modules
++	-$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) INSTALL_MOD_PATH=../../$(KERNEL_MODULES_INSTALL) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) modules_install
+ 	$(mv-modules)
+ 	$(clean-module-folder)
+ 
+@@ -205,7 +232,7 @@ $(TARGET_PREBUILT_INT_KERNEL): $(TARGET_KERNEL_MODULES)
+ 	$(clean-module-folder)
+ 
+ $(KERNEL_HEADERS_INSTALL): $(KERNEL_OUT) $(KERNEL_CONFIG)
+-	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(ARM_CROSS_COMPILE) headers_install
++	$(MAKE) $(MAKE_FLAGS) -C $(KERNEL_SRC) O=$(KERNEL_OUT) ARCH=$(TARGET_ARCH) $(KERNEL_CROSS_COMPILE) headers_install
+ 
+ endif # FULL_KERNEL_BUILD
+ 

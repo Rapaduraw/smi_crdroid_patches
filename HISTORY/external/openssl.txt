@@ -1,0 +1,62 @@
+a0a86d50bae1f9d362d5f9edf6e071f10e9134c1
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+OpenSSL 1.0.1u: openssl.config, openssl.version and the Android patches rebased
+
+The recipe for the next commit (import_openssl.sh output); together they move
+external/openssl from 1.0.1e (android-4.4.4_r2.0.1) to upstream 1.0.1u.
+
+patches/: the 8 KitKat patches (progs, handshake_cutthrough, jsse, channelid,
+eng_dyn_dirs, fix_clang_build, tls12_digests, alpn) ported by hand to the
+reformatted 1.0.1u sources; each file starts with a note on what was adapted.
+SSL_MODE_HANDSHAKE_CUTTHROUGH = 0x200 as in Android 5.1 (upstream
+SSL_MODE_SEND_FALLBACK_SCSV = 0x80, SSL_MODE_SEND_CLIENTHELLO_TIME = 0x20).
+early_ccs.patch dropped: CVE-2014-0224 is fixed upstream since 1.0.1h.
+
+openssl.config: OPENSSL_PATCHES without early_ccs; progs without
+crypto/ui/ui_openssl.c (1.0.1u defaults to TERMIOS on Linux); CONFIGURE_ARGS
++ enable-weak-ssl-ciphers (1.0.1s+ drops them by default; the 4.4 Java layer
+lists those suites as supported and setEnabledCipherSuites() would throw);
+UNNEEDED_SOURCES: entries that 1.0.1u no longer has (perl, the include links
+of the disabled algorithms) removed, the new test sources added (as AOSP 5.1
+did for constant_time_test.c, heartbeat_test.c, ssl_utst.c).
+
+openssl.config arm: armcap.c and armv4cpuid.S built, OPENSSL_CPUID_OBJ
+defined, mem_clr.c excluded, so the NEON paths of ghash-armv4,
+sha512-armv4 and armv4-gf2m run (kktls_armcap_neon.patch: NEON from
+AT_HWCAP).
+
+
+b52cb0bce01779aa76cb4fa4e327cb9529d91deb
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Import OpenSSL 1.0.1u (import_openssl.sh output)
+
+Generated, not edited: ./import_openssl.sh import openssl-1.0.1u.tar.gz with
+the openssl.config and patches/ of the previous commit, run in the
+AOSP 4.4 build container (Ubuntu 14.04: perl 5.18.2, GNU patch 2.7.1).
+
+openssl-1.0.1u.tar.gz from https://www.openssl.org/source/old/1.0.1/
+sha256 4312b4ca1215b6f2c97007503d80db80d5157f76f8f7d3febbe6b4c56ff26739
+(= the published .sha256), good PGP signature by Matt Caswell
+(8657 ABB2 60F0 56B1 E519  0839 D9C4 D26D 0E60 4491).
+
+
+2fa03d5f5f468fdadb06b6d06bc172d521b1433c
+Author: android-kitkat-tls12 <android-kitkat-tls12@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 12:00:00 +0000
+Build the target libssl with -fno-slp-vectorize (clang 3.1 crashes on 1.0.1u)
+
+The KitKat clang 3.1 that builds the target libssl/libssl_static (LOCAL_CLANG)
+segfaults in its SLP vectorizer on OpenSSL 1.0.1u ssl/s3_lib.c at -O1 and
+above, with or without the Android patches (reproduced on the pristine 1.0.1u
+file); -O0 or -fno-slp-vectorize avoid it. The flag only disables an
+optimisation. libcrypto and the host libraries (gcc) are unchanged.
+
+
+a5ac149183639f7d5b1f3d98ba172716d1a70cfb
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 13:44:15 -0300
+Integrate OpenSSL 1.0.1u candidate preserving CM11 history
+
+

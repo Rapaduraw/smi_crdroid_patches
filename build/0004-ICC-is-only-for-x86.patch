@@ -1,0 +1,27 @@
+From 56957fabfaa6da879b8ef52cd9ed67d50a84f0ce Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Mon, 17 Apr 2017 17:24:22 +0200
+Subject: [PATCH] ICC is only for x86
+
+Change-Id: I52e07b732201020d1ccfa8eb483abd6c9cd3c732
+---
+ core/config.mk | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/core/config.mk b/core/config.mk
+index fa90432c143562d89c019fb83db835a93ce5c50a..b819894da30158d1ef70b526edaff715c799f25a 100644
+--- a/core/config.mk
++++ b/core/config.mk
+@@ -457,8 +457,10 @@ endif
+ # define llvm tools and global flags
+ include $(BUILD_SYSTEM)/llvm_config.mk
+ 
+-# define icc tools and global flags
+-include $(BUILD_SYSTEM)/icc_config.mk
++ifeq ($(TARGET_ARCH),x86)
++  # define icc tools and global flags
++  include $(BUILD_SYSTEM)/icc_config.mk
++endif
+ 
+ # ###############################################################
+ # Collect a list of the SDK versions that we could compile against

@@ -1,0 +1,8 @@
+e511e47722fdbabad71acef69f7458570cca1cd8
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 14 Apr 2016 16:11:49 +0200
+Make FFMPEG 3 build
+
+Change-Id: I4d5cece4176bfc19eb7d70ff3f628e0c71f37750
+
+

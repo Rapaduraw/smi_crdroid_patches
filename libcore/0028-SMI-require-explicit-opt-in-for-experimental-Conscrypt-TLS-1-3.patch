@@ -1,0 +1,47 @@
+From a34f29b1042f9aaf3fffb01a95fd982e535b4876 Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 18:07:29 -0300
+Subject: [PATCH] SMI: require explicit opt-in for experimental Conscrypt TLS
+ 1.3
+
+---
+ .../io/github/hsw/kktls/KktlsDefaultSSLSocketFactory.java  | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/luni/src/main/java/io/github/hsw/kktls/KktlsDefaultSSLSocketFactory.java b/luni/src/main/java/io/github/hsw/kktls/KktlsDefaultSSLSocketFactory.java
+index 27f53c764bd44ad5a4473507437d96cc0747dc42..c0433dd72d27dab328f64703ab926c1a418fa3b7 100644
+--- a/luni/src/main/java/io/github/hsw/kktls/KktlsDefaultSSLSocketFactory.java
++++ b/luni/src/main/java/io/github/hsw/kktls/KktlsDefaultSSLSocketFactory.java
+@@ -181,7 +181,7 @@ public final class KktlsDefaultSSLSocketFactory extends SSLSocketFactory {
+     /** Conscrypt accepts only "true"/"false" (ignoring case) here and throws from every handshake otherwise. */
+     static final String SNI_PROPERTY = "jsse.enableSNIExtension";
+ 
+-    /** The kill switch, read once per process (initialisation of this class). */
++    /** The SMI opt-in gate, read during class initialisation. */
+     private static final boolean KILLED = readKillSwitch();
+     /** Layer D installed ({@value #CONSCRYPT_JAR} exists), checked once per process unless the kill switch is on. */
+     private static final boolean INSTALLED = !KILLED && installed();
+@@ -267,16 +267,18 @@ public final class KktlsDefaultSSLSocketFactory extends SSLSocketFactory {
+     }
+ 
+     /**
+-     * {@code SystemProperties.get(GATE_PROPERTY, "")} by reflection; true only for exactly "0". Never throws: any
+-     * failure (class or method missing, UnsatisfiedLinkError of native_get, ...) counts as unset, silently.
++     * {@code SystemProperties.get(GATE_PROPERTY, "")} by reflection; disabled unless explicitly set to "1". Never throws: any
++     * failure (class or method missing, UnsatisfiedLinkError of native_get, ...) keeps layer D disabled, silently.
+      */
+     private static boolean readKillSwitch() {
++        // SMI: experimental layer D is disabled unless
++        // explicitly enabled by the persistent property.
+         try {
+             Object v = Class.forName(SYSTEM_PROPERTIES_CLASS).getMethod("get", String.class, String.class)
+-                    .invoke(null, GATE_PROPERTY, "");
+-            return "0".equals(v);
++                    .invoke(null, GATE_PROPERTY, "0");
++            return !"1".equals(v);
+         } catch (Throwable t) {
+-            return false;
++            return true;
+         }
+     }
+ 

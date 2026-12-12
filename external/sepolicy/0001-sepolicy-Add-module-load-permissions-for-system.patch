@@ -1,0 +1,22 @@
+From 966b0286882c9917d14d137fc3f631633a7236b9 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 15 Mar 2018 23:58:17 +0100
+Subject: [PATCH] sepolicy: Add module_load permissions for system
+
+Change-Id: I8b56a42993321dfabaf0fda401c6aab1357e89c9
+---
+ access_vectors | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/access_vectors b/access_vectors
+index b039b0b6776fe73bf6abdc230109b958c384a494..19334dfc3aa3a6cf27f001382f427fc43cb020d6 100644
+--- a/access_vectors
++++ b/access_vectors
+@@ -393,6 +393,7 @@ class system
+ 	syslog_mod
+ 	syslog_console
+ 	module_request
++	module_load
+ }
+ 
+ #

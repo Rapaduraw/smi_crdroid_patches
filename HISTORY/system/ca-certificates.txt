@@ -1,0 +1,10 @@
+48b1f2ed86adef2c205847b33ee30fd7f4a77c1e
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 11:40:26 -0300
+cacerts: Refresh trusted root certificates for KitKat
+
+Import certificate set from android-kitkat-tls12 b8bc532 after independent fingerprint comparison.
+
+Change-Id: I277bf64cabe18d2d8ec4c3ab761d6f4d847fe515
+
+

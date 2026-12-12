@@ -1,0 +1,59 @@
+From 2d1c7e529ca508d4e835baae291fa503d4220314 Mon Sep 17 00:00:00 2001
+From: Thomas Buhot <thomas.buhot@intel.com>
+Date: Fri, 29 Nov 2013 14:34:13 +0100
+Subject: [PATCH] fix SSE compilation issue for libskia
+
+BZ: 142341
+
+Activation of SSE inline functions relies on the definition of __SSE2__ and
+__SSSE3__. Both defines come with the -march=atom option in the gcc command
+line. We do not need to explicitely define them in the makefile.
+
+Reverse SK_CPU_SSE_LEVEL initialization, otherwise only SSE2 is taken into
+account.
+
+Change-Id: I43bed844014aa6002b43754cb9dc0f51fd9da06d
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Thomas Buhot <thomas.buhot@intel.com>
+---
+ Android.mk                 | 2 --
+ include/core/SkPreConfig.h | 8 ++++----
+ 2 files changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/Android.mk b/Android.mk
+index 24d17981a35b0ec685b6825a1f3501be2b743200..7baa203901cd204f1ae08bc0660391fad125d755 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -554,8 +554,6 @@ LOCAL_SRC_FILES += \
+ else
+ ifeq ($(TARGET_ARCH),x86)
+ 
+-LOCAL_CFLAGS += -D__SSE2__
+-
+ LOCAL_SRC_FILES += \
+     src/opts/SkBitmapFilter_opts_SSE2.cpp \
+     src/opts/SkBlitRow_opts_SSE2.cpp \
+diff --git a/include/core/SkPreConfig.h b/include/core/SkPreConfig.h
+index ab995d7aa89446fa0347867eed3d07fbabea88ef..1fe8afa76a33d97a71b8d118f275a1fa3b924f98 100644
+--- a/include/core/SkPreConfig.h
++++ b/include/core/SkPreConfig.h
+@@ -122,12 +122,12 @@
+ 
+ // Are we in GCC?
+ #ifndef SK_CPU_SSE_LEVEL
+-    #if defined(__SSE2__)
+-        #define SK_CPU_SSE_LEVEL    SK_CPU_SSE_LEVEL_SSE2
++    #if defined(__SSSE3__)
++        #define SK_CPU_SSE_LEVEL    SK_CPU_SSE_LEVEL_SSSE3
+     #elif defined(__SSE3__)
+         #define SK_CPU_SSE_LEVEL    SK_CPU_SSE_LEVEL_SSE3
+-    #elif defined(__SSSE3__)
+-        #define SK_CPU_SSE_LEVEL    SK_CPU_SSE_LEVEL_SSSE3
++    #elif defined(__SSE2__)
++        #define SK_CPU_SSE_LEVEL    SK_CPU_SSE_LEVEL_SSE2
+     #endif
+ #endif
+ 

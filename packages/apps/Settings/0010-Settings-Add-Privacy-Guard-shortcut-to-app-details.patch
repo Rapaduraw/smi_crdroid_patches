@@ -1,0 +1,265 @@
+From c727c771751b11560d48eeba137e754971dd8aaa Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:17:35 -0300
+Subject: [PATCH] Settings: Add Privacy Guard shortcut to app details
+
+Change-Id: Ib38ccac2be79eaeb2d3d98f0fd387f0321f4cade
+---
+ res/layout/installed_app_details.xml               | 110 ++++++++++++++-------
+ res/values-ru/cm_strings.xml                       |   1 +
+ res/values/cm_colors.xml                           |   3 +
+ res/values/cm_strings.xml                          |   2 +
+ .../settings/applications/InstalledAppDetails.java |  26 ++++-
+ 5 files changed, 105 insertions(+), 37 deletions(-)
+
+diff --git a/res/layout/installed_app_details.xml b/res/layout/installed_app_details.xml
+index de84f66c0cc11e5ba96251fd74dd5c1a56d73d22..73da63f6e040c6e2e19aaa1b0408ef820babf80c 100644
+--- a/res/layout/installed_app_details.xml
++++ b/res/layout/installed_app_details.xml
+@@ -425,55 +425,93 @@
+         </LinearLayout>
+ 
+         <!-- Permissions section -->
+-        <LinearLayout
++        <RelativeLayout
+             android:id="@+id/permissions_section"
+             android:layout_width="match_parent"
+-            android:layout_height="match_parent"
+-            android:orientation="vertical">
++            android:layout_height="wrap_content"
++            android:layout_gravity="center_vertical">
+             <TextView
+                 style="?android:attr/listSeparatorTextViewStyle"
+-                android:layout_marginTop="8dip"
+-                android:text="@string/permissions_label" />
+-            <TextView android:id="@+id/security_settings_billing_desc"
+-                android:text="@string/security_settings_billing_desc"
+-                android:textColor="#ffffb060"
++                android:id="@+id/permissions_label"
++                android:text="@string/permissions_label"
+                 android:textAppearance="?android:attr/textAppearanceSmall"
+-                android:paddingTop="6dip"
+-                android:paddingBottom="6dip"
+-                android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-                android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++                android:layout_alignParentStart="true"
+                 android:layout_width="match_parent"
+-                android:layout_height="wrap_content" />
++                android:layout_height="wrap_content"
++                android:paddingTop="6dip" />
+             <LinearLayout
+-                android:id="@+id/security_settings_billing_list"
++                android:id="@+id/permissions_button"
+                 android:layout_width="match_parent"
+-                android:layout_height="match_parent"
+-                android:orientation="vertical">
+-                <TextView
+-                    android:layout_width="wrap_content"
+-                    android:layout_height="wrap_content"
+-                    android:text="@string/security_settings_premium_sms_desc" />
+-                <Spinner
+-                    android:id="@+id/security_settings_premium_sms_list"
+-                    android:layout_width="fill_parent"
+-                    android:layout_height="wrap_content"
+-                    android:spinnerMode="dropdown" />
+-            </LinearLayout>
+-            <TextView android:id="@+id/security_settings_desc"
+-                android:text="@string/security_settings_desc"
+-                android:textAppearance="?android:attr/textAppearanceSmall"
+-                android:paddingTop="6dip"
+-                android:paddingBottom="6dip"
++                android:layout_height="wrap_content"
++                android:layout_below="@id/permissions_label"
+                 android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+                 android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content" />
++                android:paddingTop="4dip"
++                android:orientation="horizontal">
++                <View
++                    android:layout_width="120dip"
++                    android:layout_height="0dip"
++                    android:layout_weight="0.4" />
++                <View
++                    android:layout_width="0dip"
++                    android:layout_height="0dip"
++                    android:visibility="invisible"
++                    android:layout_weight="0.2" />
++                <Button
++                    android:id="@+id/app_ops_button"
++                    android:layout_width="120dip"
++                    android:layout_height="wrap_content"
++                    android:layout_weight="0.4"
++                    android:text="@string/app_ops_btn_text" />
++            </LinearLayout>
+             <LinearLayout
+-                android:id="@+id/security_settings_list"
++                android:id="@+id/permissions_detail_section"
++                android:layout_below="@id/permissions_button"
+                 android:layout_width="match_parent"
+                 android:layout_height="match_parent"
+-                android:orientation="vertical"/>
+-        </LinearLayout>
++                android:orientation="vertical">
++                <TextView android:id="@+id/security_settings_billing_desc"
++                    android:text="@string/security_settings_billing_desc"
++                    android:textColor="@color/security_settings_billing_desc_color"
++                    android:textAppearance="?android:attr/textAppearanceSmall"
++                    android:paddingTop="6dip"
++                    android:paddingBottom="6dip"
++                    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++                    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content" />
++                <LinearLayout
++                    android:id="@+id/security_settings_billing_list"
++                    android:layout_below="@id/security_settings_billing_desc"
++                    android:layout_width="match_parent"
++                    android:layout_height="match_parent"
++                    android:orientation="vertical">
++                    <TextView
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:text="@string/security_settings_premium_sms_desc" />
++                    <Spinner
++                        android:id="@+id/security_settings_premium_sms_list"
++                        android:layout_width="fill_parent"
++                        android:layout_height="wrap_content"
++                        android:spinnerMode="dropdown" />
++                </LinearLayout>
++                <TextView android:id="@+id/security_settings_desc"
++                    android:text="@string/security_settings_desc"
++                    android:textAppearance="?android:attr/textAppearanceSmall"
++                    android:paddingTop="6dip"
++                    android:paddingBottom="6dip"
++                    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++                    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content" />
++                <LinearLayout
++                    android:id="@+id/security_settings_list"
++                    android:layout_width="match_parent"
++                    android:layout_height="match_parent"
++                    android:orientation="vertical"/>
++            </LinearLayout>
++        </RelativeLayout>
+     </LinearLayout>
+ </ScrollView>
+ 
+diff --git a/res/values-ru/cm_strings.xml b/res/values-ru/cm_strings.xml
+index e12666ced7a0ed5ebe41895b3da1bdded2ae651d..9f8381a152e15f586f088afb1e2845bb93409a8c 100644
+--- a/res/values-ru/cm_strings.xml
++++ b/res/values-ru/cm_strings.xml
+@@ -466,6 +466,7 @@
+   <string name="privacy_guard_manager_show_system_apps">Системные приложения</string>
+   <string name="privacy_guard_advanced_settings_title">Дополнительные функции</string>
+   <string name="privacy_guard_notification_title">Показывать уведомления</string>
++  <string name="app_ops_btn_text">Изменить</string>
+   <string name="blacklist_title">Чёрный список</string>
+   <string name="blacklist_edit_dialog_title">Редактировать чёрный список</string>
+   <string name="blacklist_prefs">Настройки</string>
+diff --git a/res/values/cm_colors.xml b/res/values/cm_colors.xml
+index b04bcc8bfdccaa1c71b460a9ab2ed5d64a53f341..225ed1656d53f3bdb631e4037fb55187d474baa8 100644
+--- a/res/values/cm_colors.xml
++++ b/res/values/cm_colors.xml
+@@ -31,6 +31,9 @@
+     <color name="data_usage_sweep_warning_label_color">#f7931d</color>
+     <color name="data_usage_sweep_limit_label_color">#c01a2c</color>
+ 
++    <!-- Installed app details -->
++    <color name="security_settings_billing_desc_color">#ffffb060</color>
++
+     <!-- Password Entry Field Text Color -->
+     <color name="password_field_text_color">#ffffffff</color>
+ 
+diff --git a/res/values/cm_strings.xml b/res/values/cm_strings.xml
+index a7fe30d06571958543758411b0a8560f1cf804ab..e8aa66e09835d62bcbf5c80ee2cdf62edd69b63b 100644
+--- a/res/values/cm_strings.xml
++++ b/res/values/cm_strings.xml
+@@ -666,6 +666,8 @@ two in order to insert additional control points. \'Remove\' deletes the selecte
+     <string name="privacy_guard_advanced_settings_title">Advanced</string>
+     <string name="privacy_guard_notification_title">Show notification</string>
+ 
++    <string name="app_ops_btn_text">Modify</string>
++
+     <!-- Blacklist preferences -->
+     <string name="blacklist_title">Blacklist</string>
+     <string name="blacklist_edit_dialog_title">Edit blacklist entry</string>
+diff --git a/src/com/android/settings/applications/InstalledAppDetails.java b/src/com/android/settings/applications/InstalledAppDetails.java
+index 0251c6aa9d294d2cef3bc12101f2029379e84990..5b4624108996af003f2477f6024ac100737f68e4 100644
+--- a/src/com/android/settings/applications/InstalledAppDetails.java
++++ b/src/com/android/settings/applications/InstalledAppDetails.java
+@@ -150,6 +150,7 @@ public class InstalledAppDetails extends Fragment
+     private Button mBlacklistButton;
+     private CompoundButton mNotificationSwitch;
+     private CompoundButton mPrivacyGuardSwitch;
++    private Button mAppOpsButton;
+     private CompoundButton mHeadsUpSwitch;
+ 
+     private PackageMoveObserver mPackageMoveObserver;
+@@ -489,6 +490,19 @@ public class InstalledAppDetails extends Fragment
+         mPrivacyGuardSwitch.setOnCheckedChangeListener(this);
+     }
+ 
++    private void initAppOpsButton() {
++        if (mAppOpsButton == null) {
++            return;
++        }
++
++        boolean enabled = !isThisASystemPackage();
++        mAppOpsButton.setEnabled(enabled);
++
++        if (enabled) {
++            mAppOpsButton.setOnClickListener(this);
++        }
++    }
++
+     private void initHeadsUpButton() {
+         boolean enabled = mPm.getHeadsUpSetting(mAppEntry.info.packageName);
+         mHeadsUpSwitch.setChecked(enabled);
+@@ -581,6 +595,7 @@ public class InstalledAppDetails extends Fragment
+         
+         mNotificationSwitch = (CompoundButton) view.findViewById(R.id.notification_switch);
+         mPrivacyGuardSwitch = (CompoundButton) view.findViewById(R.id.privacy_guard_switch);
++        mAppOpsButton = (Button) view.findViewById(R.id.app_ops_button);
+ 
+         mHeadsUpSwitch = (CompoundButton) view.findViewById(R.id.heads_up_switch);
+ 
+@@ -934,7 +949,7 @@ public class InstalledAppDetails extends Fragment
+         }
+ 
+         // Security permissions section
+-        LinearLayout permsView = (LinearLayout) mRootView.findViewById(R.id.permissions_section);
++        View permsView = mRootView.findViewById(R.id.permissions_section);
+         AppSecurityPermissions asp = new AppSecurityPermissions(getActivity(), packageName);
+         int premiumSmsPermission = getPremiumSmsPermission(packageName);
+         // Premium SMS permission implies the app also has SEND_SMS permission, so the original
+@@ -1198,12 +1213,16 @@ public class InstalledAppDetails extends Fragment
+             initMoveButton();
+             initNotificationButton();
+             initBlacklistButton();
++            initAppOpsButton();
+         } else {
+             mMoveAppButton.setText(R.string.moving);
+             mMoveAppButton.setEnabled(false);
+             mUninstallButton.setEnabled(false);
+             mSpecialDisableButton.setEnabled(false);
+             mBlacklistButton.setEnabled(false);
++            if (mAppOpsButton != null) {
++                mAppOpsButton.setEnabled(false);
++            }
+         }
+     }
+ 
+@@ -1703,6 +1722,11 @@ public class InstalledAppDetails extends Fragment
+             mMoveInProgress = true;
+             refreshButtons();
+             mPm.movePackage(mAppEntry.info.packageName, mPackageMoveObserver, moveFlags);
++        } else if (v == mAppOpsButton) {
++            Intent intent = new Intent(
++                    android.provider.Settings.ACTION_APP_OPS_DETAILS_SETTINGS,
++                    Uri.parse("package:" + mAppEntry.info.packageName));
++            startActivity(intent);
+         } else if (v == mBlacklistButton) {
+             showDialogInner(DLG_BLACKLIST, 0);
+         }

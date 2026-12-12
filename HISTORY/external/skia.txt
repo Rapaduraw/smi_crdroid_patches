@@ -1,0 +1,337 @@
+706bb8aee4a170b8fe9455e2c1c3be99c6254727
+Author: SUN,Jing <jing.a.sun@intel.com>
+Date: Sat, 11 Aug 2012 13:37:56 +0800
+Modify skjpeg_destination_mgr to make it work with both optimized and orignial Libjpeg's SW JPEG encoders
+
+BZ: 51639
+
+Issue:
+"dest->free_in_buffer" is always 0 when sk_empty_output_buffer is called in
+orignial Libjpeg's SW JPEG encoder, but it tends not to 0 when
+sk_empty_output_buffer is called after optimization, for we probably need to
+ flush encoded data before the buffer is 100% full when using IPP.
+
+Solution:
+Change the size to be copies from "skjpeg_destination_mgr::kBufferSize" to
+"skjpeg_destination_mgr::kBufferSize - dest->free_in_buffer".
+
+Signed-off-by: SUN,Jing <jing.a.sun@intel.com>
+
+Change-Id: Ib9fe18f176644adb5434afea64d1c8f58534d878
+
+
+a9d6f1577cec5e96b329058aaab7d1dd69714e27
+Author: Lei Li <lei.l.li@intel.com>
+Date: Mon, 5 Aug 2013 13:03:07 +0800
+make SSE2 optimizations for SKIA by default
+
+BZ: 19389
+
+The original patch combined the above feature with rgb565 optimizations
+Now we separated with them while BZ is the same
+
+Change-Id: Iede16c22659f0776240e9284d952ec21b5b38986
+Category: aosp improvement
+Domain: AOSP.Optimization-Browser
+Origin: internal
+Upstream-Candidate: no, key fix
+Author: Lei Li <lei.l.li@intel.com>
+Orig-ABT-Change-Id: I5abc72fad01f2300592c0c34df3b2eea8ce61955
+Signed-off-by: Jin Yang <jin.a.yang@intel.com>
+
+
+eb1ce0a401fa480c400369ee58d8f487bef72b62
+Author: Lei Li <lei.l.li@intel.com>
+Date: Fri, 2 Aug 2013 17:14:27 +0800
+SSE2 optimizations for rgb565 pixel formats
+
+BZ: 19389
+
+Actually, these optimizations were done based on Eclair and
+Froyo branches.At that time, Android Framework were mainly using
+rgb565 pixel format. Currently most are using 32b pixel format
+by default. However there are still some cases which are using
+565 format (e.g. system UI when boot). Also, it's expected that
+these optimizations may also benefit Applications that claim to
+use 565 format.
+
+Change-Id: I46a0ebf49e6cce6d21397845ace94d0befdcb774
+Category: aosp improvement
+Domain: AOSP.Optimization-Browser
+Origin: internal
+Upstream-Candidate: no, key fix
+Author: Lei Li <lei.l.li@intel.com>
+Orig-ABT-Change-Id: Iebe013807236ab37398c6caa270f9b5ea75f54ef
+Signed-off-by: Jin Yang <jin.a.yang@intel.com>
+
+
+cefc5492dc369140b7e39bfb8d5492a891d22da0
+Author: jhan16 <junchao.han@intel.com>
+Date: Wed, 7 Aug 2013 03:45:17 +0800
+SSE2 optimization for four skia basic functions
+
+BZ: 68426
+
+gerrit#79326
+S32_D16_filter_DX_SSE2, S32_opaque_D32_nofilter_DX_SSE
+Just to optimizae picel value recomputation routines when scaling bitmap
+S32_opaque_D32_nofilter_DX_SSE2 is written with assembly.
+The main contributor is Lei L Li in SOTC
+
+S32_opaque_D32_filter_DXDY, S32_alpha_D32_filter_DXDY
+the two functions are further optimized with assembly.
+The optimization is targeted to HTML5 canvas 2D benchmark (CanvasPerf)
+The main contributor is Yaojie Yan in SOTC
+
+gerrit#80730
+Port Fix camera taking picture crash from otc-ics ANDROID-1738,ANDROID-2073
+
+Change-Id: I9c1e693331e12c0e3191e100b62a8f45773ef29b
+Category: aosp improvement
+Domain: AOSP.Optimization-Browser
+Origin: internal
+Upstream-Candidate: no, key fix
+Author: Lei Li <lei.l.li@intel.com>
+Orig-ABTChange-Id: Ica461a53aad7ff93f0b066241538f3ca469dc3b3
+Signed-off-by: Jin Yang <jin.a.yang@intel.com>
+
+
+556a44a09b4517848ab9855ee84ac17b405196ba
+Author: jhan16 <junchao.han@intel.com>
+Date: Fri, 15 Nov 2013 02:18:01 +0800
+Optimazing RepeatX_RepeatY_S32_Opaque_D32_filter_DX _shaderproc with ssse3,it will boost Vellamo DeapSea by 20%.
+
+BZ: 33944
+
+By splitting the loop to removing multiply in computing each pixel of
+line(fx & 0xFFFF) * (max + 1) >> 16), and adjusting the asm code with
+atom affinitive instruction order. the Vellmo DeepSea performance:
+
+workloads---------------WW Base Opted WW52
+deepsea(Vellamo)        130     160
+
+Change-Id: I7840669ff66ee27fcf4e5520435b5c73a82a6a07
+Category: aosp improvement
+Domain: AOSP.Optimization-Browser
+Origin: internal
+Upstream-Candidate: no, key fix
+Author: Yaojie Yan <yaojie.yan@intel.com>
+Orig-ABT-Change-Id: Iad533f214f302512d99b82dbc580117029ec570f
+
+
+98b343d6286652764a65c6710d438e22da12de0a
+Author: Lei Li <lei.l.li@intel.com>
+Date: Thu, 26 Jul 2012 14:11:19 +0800
+SSE2 optimization for BlitMask_RGB16
+
+BZ: 22651
+
+The optimization routine is solid_8_pixels. It changes control
+dependency to data dependency in order to use SSE optimization.
+The performance gain is above 20% for text scenario of BJBenchmark
+
+DO NOT UPSTREAM
+
+Change-Id: Idca4f44665f2e97bdb48d07a121b8564a3057416
+Category: aosp improvement
+Domain: AOSP.Optimization-Browser
+Origin: internal
+Upstream-Candidate: no, key fix
+Author: Lei Li <lei.l.li@intel.com>
+Orig-ABT-Change-Id: I7db648d710c6d70e4816c975f27aa14443b8e646
+Signed-off-by: Jin Yang <jin.a.yang@intel.com>
+
+
+53177873244a7e35d6b9f6f2424a4dcf7f4c67eb
+Author: Liuhui, Lu <liuhui.lu@intel.com>
+Date: Thu, 5 Dec 2013 00:03:21 +0800
+Gfx: fix kw critical issue in skia opts SSE2 file
+
+BZ: 155399
+
+This patch is about uninitialized variables using in skia.
+
+Change-Id: Ie28f91a996d5b0cd85f02269b3881c3c729209d4
+Category: aosp improvement
+Domain: AOSP-Browser
+Origin: internal
+Upstream-Candidate: yes
+
+
+2d1c7e529ca508d4e835baae291fa503d4220314
+Author: Thomas Buhot <thomas.buhot@intel.com>
+Date: Fri, 29 Nov 2013 14:34:13 +0100
+fix SSE compilation issue for libskia
+
+BZ: 142341
+
+Activation of SSE inline functions relies on the definition of __SSE2__ and
+__SSSE3__. Both defines come with the -march=atom option in the gcc command
+line. We do not need to explicitely define them in the makefile.
+
+Reverse SK_CPU_SSE_LEVEL initialization, otherwise only SSE2 is taken into
+account.
+
+Change-Id: I43bed844014aa6002b43754cb9dc0f51fd9da06d
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Thomas Buhot <thomas.buhot@intel.com>
+
+
+2701d9d253dd6f6c56860f3558e263844e0a91b0
+Author: Nana GUo <nana.n.guo@intel.com>
+Date: Thu, 2 Jan 2014 08:10:41 -0500
+Add libjpeg-turbo integration to skia
+
+BZ: 162001
+
+Add switch between libjpeg-turbo and libjpeg
+
+Change-Id: Ibdaa244976919efff58c140cdbb1ce1131e4d013
+Category: aosp improvement
+Domain: Video.Media-jpeg
+Origin: internal
+Upstream-Candidate: no, not-aosp
+Signed-off-by: Nana GUo <nana.n.guo@intel.com>
+
+
+411f9e1ef640818722d6f02f4a67dd5e7a8cec41
+Author: SUN,Jing <jing.a.sun@intel.com>
+Date: Tue, 7 Jan 2014 14:49:12 +0800
+Used libjpeg-turbo to optimize CC before JPEG ENC.
+
+BZ: 162863
+
+libjpeg-turbo supported a faster CC function
+than libskia's default one for source type
+SkBitmap::kARGB_8888_Config, so used it.
+
+Change-Id: If6216abb82799405f9a3b43aefdf9f7d1c19cd12
+Category: aosp improvement
+Domain: Video.Media-jpeg
+Origin: internal
+Upstream-Candidate: no, not-aosp
+Signed-off-by: SUN,Jing <jing.a.sun@intel.com>
+
+
+9724d720990029f0bda2de18c9a259aa00bea4c0
+Author: Henrik Smiding <henrik.smiding@intel.com>
+Date: Wed, 18 Jun 2014 17:32:54 +0200
+Optimize and cleanup x86 optimizations
+
+BZ: 146848
+
+Optimizes opt_check file for x86 architecture. Faster runtime checks.
+Prepared for 64-bit and refactoring for all SIMD extensions.
+Also enables nofilter-optimizations for SSE2+.
+
+Change-Id: Ic46858479a82e5f55640c4646eee252293367f92
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+
+
+b22fcf60b83c05aa640659b5cd7aa034c7b48f8d
+Author: Henrik Smiding <henrik.smiding@intel.com>
+Date: Wed, 18 Dec 2013 15:02:07 +0100
+Add SSE4 optimization of S32A_Opaque_Blitrow
+
+BZ: 146848
+
+Adds optimization of Skia S32A_Opaque_Blitrow blitter using SSE4 SIMD
+instruction set. Special case for when alpha is zero or opaque.
+
+Change-Id: I8f4c4ed215f65673bdd9d4c9dfdf82b651cad878
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+
+
+d9ba48a169e88c6785729ad234cbfb95fbcb12c0
+Author: Henrik Smiding <henrik.smiding@intel.com>
+Date: Wed, 18 Dec 2013 15:18:52 +0100
+Add SSE4 optimization of S32A_Blend_Blitrow
+
+BZ: 146848
+
+Adds optimization of Skia S32A_Blend_Blitrow blitter using SSE4 SIMD
+instruction set. Special case for when alpha is zero.
+
+Change-Id: If77f57f97eafebe18d22918da2c66f519d304bf0
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+
+
+b7c19b3ef486f46cd93de663ac0114e01e8a2048
+Author: Henrik Smiding <henrik.smiding@intel.com>
+Date: Wed, 15 Jan 2014 17:57:48 +0100
+Use libcutils optimized memset16/32
+
+BZ: 146848
+
+Switch to the optimizations in system/core/libcutils for the functions
+sk_memset16 and sk_memset32. They are faster than the intrinsic versions.
+
+Change-Id: I2d90115b97e085b5ade4c72a70309b8511d0e6ce
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+
+
+0326990c1665936b057c12ba4cede0f26d91ea22
+Author: Joakim Landberg <joakim.landberg@intel.com>
+Date: Thu, 19 Jun 2014 10:45:39 +0200
+Align MCG with ABT branch
+
+BZ: 171109
+
+Aligns MCG to ABT branch after code review
+fixes of the first six Intel patches on ABT branch.
+
+Change-Id: I5c1b8264596b2b516d65c49fb83aab1a2df6a449
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Joakim Landberg <joakim.landberg@intel.com>
+
+
+2514f47e35bba1f81b4b7c5d18401fcb41e1a9f9
+Author: Henrik Smiding <henrik.smiding@intel.com>
+Date: Fri, 11 Jul 2014 11:46:03 +0200
+Set SK_SOFTWARE_FLOAT flag for x86.
+
+BZ: 206895
+
+Sets the SK_SOFTWARE_FLOAT for x86 platform, to avoid calls to math lib.
+Skia will now use an internal function for some math functions, which
+has proven to still be faster than calling math lib.
+Affects Smartbench 2012 benchmark.
+
+Change-Id: I371001c52b0aa7855050afc1d5b39c17820d5d41
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: no, not-aosp
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+
+
+d7a614390b39b39a089ccf26e2f0f5afc9d73670
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Thu, 16 Feb 2017 23:37:35 +0100
+Find includes in right header
+
+Change-Id: Ifbc99790ac00e24ffd6488a02658e1137df6e7fa
+
+

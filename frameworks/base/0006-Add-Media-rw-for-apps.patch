@@ -1,0 +1,35 @@
+From e6a7012e5353ebb1f7441d4f5d183f234ed54a28 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:24:37 +0200
+Subject: [PATCH] Add Media_rw for apps
+
+Change-Id: Iae683bbd07c16433ebd0d0118b2a842464dd6041
+---
+ data/etc/platform.xml                 | 1 +
+ packages/SystemUI/AndroidManifest.xml | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/data/etc/platform.xml b/data/etc/platform.xml
+index b3153a9270a401302ec76cc6a12248b0d568ad5e..ea33585975a061b9e8be64f4319eb2a4ee637daf 100644
+--- a/data/etc/platform.xml
++++ b/data/etc/platform.xml
+@@ -69,6 +69,7 @@
+     <permission name="android.permission.WRITE_EXTERNAL_STORAGE" >
+         <group gid="sdcard_r" />
+         <group gid="sdcard_rw" />
++        <group gid="media_rw" />
+     </permission>
+ 
+     <permission name="android.permission.ACCESS_ALL_EXTERNAL_STORAGE" >
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index 96ad0916968b328e7220abc44b53482cf8ecb12e..b1d1bafe25de10984c0f43de0949e628d8647982 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -37,6 +37,7 @@
+     <uses-permission android:name="android.permission.MANAGE_NETWORK_POLICY" />
+     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+     <uses-permission android:name="com.android.phone.CHANGE_NETWORK_MODE" />
++    <uses-permission android:name="android.permission.CONNECTIVITY_INTERNAL" />
+ 
+     <!-- Physical hardware -->
+     <uses-permission android:name="android.permission.MANAGE_USB" />

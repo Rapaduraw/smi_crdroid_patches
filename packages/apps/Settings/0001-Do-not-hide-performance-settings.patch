@@ -1,0 +1,36 @@
+From a4f1b755a2c6d08b638db4f2cb6ffa4fed560494 Mon Sep 17 00:00:00 2001
+From: niks255 <niks255@mail.ru>
+Date: Tue, 4 Oct 2016 20:20:51 +0600
+Subject: [PATCH] Do not hide performance settings
+
+Change-Id: I36ba0596e12460c7ca9b1135137ac0bcf24875e1
+---
+ src/com/android/settings/Settings.java | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/com/android/settings/Settings.java b/src/com/android/settings/Settings.java
+index 0aafa680c417627dd4cea987617a2f675d467256..a0c8b7a0da2c4b1a1caf3a81a69ff489e56aa68f 100644
+--- a/src/com/android/settings/Settings.java
++++ b/src/com/android/settings/Settings.java
+@@ -776,14 +776,14 @@ public class Settings extends PreferenceActivity
+                         target.remove(i);
+                     }
+                 }
+-            } else if (id == R.id.development_settings
+-                    || id == R.id.performance_settings) {
+-                boolean removePreference = !showDev;
+-                if (!removePreference && id == R.id.performance_settings) {
+-                    final Resources res = getResources();
+-                    removePreference = res.getBoolean(R.bool.config_hidePerformanceSettings);
++            } else if (id == R.id.development_settings) {
++                if (!showDev) {
++                    target.remove(i);
+                 }
+-                if (removePreference) {
++            } else if (id == R.id.performance_settings) {
++                final Resources res = getResources();
++                boolean hide = res.getBoolean(R.bool.config_hidePerformanceSettings);
++                if (hide) {
+                     target.remove(i);
+                 }
+             } else if (id == R.id.account_add) {

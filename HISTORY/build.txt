@@ -1,0 +1,75 @@
+ecd0b7301e26b20ef8d98d11793d018981fcd26a
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 15:59:07 -0300
+build: Adapt integrated kernel compilation for Intel x86
+
+
+a98c88d18dc12adc64ed82ac324ae9d293afe68f
+Author: dvshkurk <Dmitry.V.Shkurko@intel.com>
+Date: Tue, 14 Aug 2012 17:06:14 +0700
+Intel C/C++ compiler support
+
+BZ: 47062
+
+Change-Id: I98386b485e6884df6032ddff11d54180ed663b80
+Orig-Change-Id: I6bf614f957f7b93c8c285d4b1b707366d75fe922
+Category: device enablement
+Domain: AOSP
+Origin: internal
+Upstream-Candidate: no
+Signed-off-by: dvshkurk <Dmitry.V.Shkurko@intel.com>
+Reviewed-on: http://android.intel.com:8080/85691
+Reviewed-by: Shkurko, Dmitry V <dmitry.v.shkurko@intel.com>
+Tested-by: Li, XiaojingX <xiaojingx.li@intel.com>
+Reviewed-by: Yao, Yong <yong.yao@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+
+
+a1a5df131f6489a55a1da348890f128ffcdccc86
+Author: Sebastien MICHEL <sebastien.michel@intel.com>
+Date: Mon, 1 Jul 2013 16:21:01 +0200
+Enable __memcmp16 use on dalvik
+
+BZ: 157356
+
+Use the ssse3 optimized __memcmp16 on Dalvik vm.
+
+Change-Id: Ibb7f6d55c3cf731e3bd53268b00e978843d227fb
+Orig-Change-Id: I02367c21e263c13e1e675c870751a2f9759a41e4
+Category: device enablement
+Domain: AOSP.Dalvik-Compiler-CG
+Origin: internal
+Upstream-Candidate: no, need rework
+Signed-off-by: Sebastien MICHEL <sebastien.michel@intel.com>
+Signed-off-by: Vitaly Provodin <vitaly.a.provodin@intel.com>
+
+
+56957fabfaa6da879b8ef52cd9ed67d50a84f0ce
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Mon, 17 Apr 2017 17:24:22 +0200
+ICC is only for x86
+
+Change-Id: I52e07b732201020d1ccfa8eb483abd6c9cd3c732
+
+
+05873570aa20eb286b6e503eea4d5172980d59d6
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 16:32:02 -0300
+build: Skip kernel module targets when modules are disabled
+
+
+9592cbd38a51607531c9661037ccd6c93df84f12
+Author: laufersteppenwolf <laufersteppenwolf@gmail.com>
+Date: Sun, 29 Jun 2014 23:26:23 +0200
+build: updater-script: Fix mount and format commands on F2FS
+
+Change-Id: I3211fdf059eec5e95519faabb2b4a0968b2f69ee
+
+
+72a390b7ffc494fdd8b9c6c46a59118ecd54736e
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 11:23:25 -0300
+build: Populate crDroid device property from TARGET_DEVICE
+
+

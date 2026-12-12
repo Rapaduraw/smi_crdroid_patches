@@ -1,0 +1,18 @@
+13180d9235756d6561bfa447b3127a16110a4fd1
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 15:52:29 -0300
+smi: Adapt device configuration for crDroid Classic 4.4
+
+
+2c8c8811ff53965d8745b5ba8eb3a21dd1c94678
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 18:07:29 -0300
+SMI: package optional standalone Conscrypt and BoringSSL x86
+
+
+e297055c45cb1041007234ee63e24dd0a49aecd2
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 18:35:26 -0300
+SMI: fix KitKat TLS-D prebuilt and SSLFilter build rules
+
+

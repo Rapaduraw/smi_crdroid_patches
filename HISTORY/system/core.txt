@@ -1,0 +1,242 @@
+eaf1081204447c10af1ca75979fa4d33fd784610
+Author: Steve Kondik <steve@cyngn.com>
+Date: Tue, 8 Sep 2015 02:23:41 -0700
+cutils: Squashed backport of BFQIO cgroups support
+
+cutils: Add support for BFQIO cgroups
+
+ * Add support for a custom hierarchy of cgroups on top of the BFQ
+   IO scheduler. This allows us to place every thread into the
+   right class (realtime/best-effort/idle) with a set up priority
+   buckets depending on use case.
+ * The benefit of doing this is pretty incredible from an
+   interactivity standpoint. Realtime users (display/audio) benefit
+   the most, resulting in glitch-free audio and jank-free video.
+   Dexopting in the background no longer causes active harm to
+   foreground tasks. Other tasks such as account syncing become
+   invisible from the user's perspective.
+ * Magic bullet? Perhaps.
+
+Change-Id: I4eb911395364ce46d6dcbff43e94286ded03a97d
+
+cutils: Fix copypasta in ioprio code
+
+Change-Id: I976693be4a6913ed2090fa32d0f8e4c93657e7e7
+
+cutils: Fix display ioprio
+
+ * A few unwanted items are sneaking into this class resulting in
+   system slowdowns. Fixit.
+
+Change-Id: I29033a38adf2c65535f916135d395d5147afe323
+
+cutils: Clean up ioprio grouping
+
+ * It's now better understood what's happening system-wide due to these
+   changes, so clean up the stuff which is not necessary and/or
+   potentially harmful.
+
+Change-Id: I72178770844c1ac388a0b424b12cdc49042aec87
+
+cutils: Remove ioprio magic
+
+ * ..and replace it with something we can call explictly where it is
+   required in order to achieve the same goodness without the badness.
+
+Change-Id: I605b3acbc56ce82663dd6f1c9f3320d0ab75e178
+
+
+dda8e9bd311c42213be8c4987b0c0dd81a3f71a4
+Author: Lei Li <lei.l.li@intel.com>
+Date: Tue, 24 May 2011 08:40:50 +0800
+software-accelerated Pixel Flinger v1.0
+
+This patch is derived from the software-accelerated Pixel Flinger on froyo code base. The typical graphic workloads on
+VirtualBox are improved 3X.
+
+The commit id on ABSP/GB-stable is 67e50490231b86fa19a32420d0ffa3a952159bd1 under system/core project
+
+With this patch, the system can boot OK to HC home screen of VirtualBox
+
+removed the redundant white spaces
+
+Change-Id: I573339d380dfc710429d243ffd845cb3d23edd24
+Category: aosp improvement
+Domain: PUPDR-Recovery
+Origin: internal
+Orig-Change-Id: I799af498b50f4e2ad27d0d2343414f6d474bfc69
+Signed-off-by: Laurentiu Palcu <laurentiu.palcu@intel.com>
+Signed-off-by: Andrew Boie <andrew.p.boie@intel.com>
+Signed-off-by: Xiaokang Qin <xiaokang.qin@intel.com>
+
+
+698b9e38fa07d75bf3314cc06662a0d00e852e5c
+Author: llin4 <ling.lin@intel.com>
+Date: Wed, 13 Nov 2013 10:19:45 +0800
+core: houdini hook rebase on KK
+
+system/core houdini hook rebase on KK
+
+Change-Id: Ibdb009940a272c407634fdffa0e63f68dc05fc58
+Category: feature differentiation
+Domain: AOSP.Houdini-Integration
+Origin: internal
+Signed-off-by: llin4 <ling.lin@intel.com>
+
+
+8bc57f015b9e8981a41c989c79ab93aeabd8a0d8
+Author: Pavan Kumar S <pavan.kumar.s@intel.com>
+Date: Fri, 6 Dec 2013 11:54:48 +0530
+healthd periodically wakes up to poll health state and perform periodic chores. It does both uevent based and time based polling. This causes unwanted wakes from sleep-states.
+
+Since, healthd also has uevent based monitoring, and as all the battery/charger related
+extreme conditions and event changes are monitored in driver-framework and notified
+through uevent, the polling aspect of healthd could be disabled to avoid unwanted wakes.
+
+Change-Id: Ic1592e791c9b5b2497894f4b62a68eb1be11d3cf
+Category: device enablement
+Domain: BatteryManagement-Common
+Origin: internal
+Signed-off-by: Pavan Kumar S <pavan.kumar.s@intel.com>
+
+
+0f96a473a8bdf27c1688d2b8809afa3013b95c0e
+Author: Pavan Kumar S <pavan.kumar.s@intel.com>
+Date: Tue, 10 Dec 2013 17:01:08 +0530
+EM: Disable healthd suspend wakeup
+
+healthd introduced in KK has a mechanism to block suspend (like a wakelock),
+while epoll events are pending. This is blocking S3.
+
+EPOLLWAKEUP flag prevents suspend while epoll events are ready.
+Since, healthd has uevent based monitoring, and as all the battery/charger related
+extreme conditions and event changes are monitored in driver-framework and notified
+through uevent, this flag is disabled to allow S3.
+
+Change-Id: I9fd7ade12fed23f35bb5cc577b6c73ae0240fce8
+Category: device enablement
+Domain: BatteryManagement-Common
+Origin: internal
+Signed-off-by: Pavan Kumar S <pavan.kumar.s@intel.com>
+
+
+d56196f905d23faa284c078a0ce2d89d53d0aceb
+Author: zjin6 <zhuojun.jin@intel.com>
+Date: Tue, 21 Jan 2014 09:10:54 +0800
+Enable memory layout patch back
+
+SELinux renders the existing memory layout patch vain. This patch fixed this issue.
+It is designed for both 32 bits and 64 bits kernel.
+
+Change-Id: I9dc50283e79e23c4bae1b68ab22a9d1ec31c14f5
+Category: feature differentiation
+Domain: AOSP.Houdini-Integration
+Origin: internal
+Signed-off-by: zjin6 <zhuojun.jin@intel.com>
+
+
+f7526a4692bcb488b772692fe96650dc9d452625
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Mon, 28 Mar 2016 21:34:09 +0200
+Fix libcorkscren compilling for x86
+
+Change-Id: Ia86e69065ab7e31989a4e03d05b68783fd7b7a71
+
+
+4f002615db49b04b3103d7e1d794b28ffa4f705e
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Sat, 7 Jan 2017 23:44:39 +0100
+Include whole libenc, much easier for other libs
+
+Change-Id: I41a66a5e05acaff72e0dd1d2a8cfae6f4c56033d
+
+
+29b9d84f57d0698257881848e81a1415a6624b34
+Author: Jeremie GARCIA <jeremiex.garcia@intel.com>
+Date: Thu, 19 Jan 2012 20:08:39 +0100
+wifi: crda/iw porting to R3
+
+BZ: 19941 108362
+
+Adaptation and squash for JB
+Porting crda/iw from R2 to R3, is not possible as is:
+- ICS introduced a new version of libnl (v2). However, it is not the opensource libnl2.
+Instead, Google decided to make its own re-implementation. However, they've only done the
+very strict minimum to have wpa_supplicant_8 works.
+Furthermore, this library must be statically linked and have some known issues.
+- crda deals with uevents. These ones are caught in userspace by ueventd. When crda-related uevents
+are caught, uevents forks and executes crda binary in the child.
+However, ICS has modified the signal handler for SIGCHLD. (to prevent ueventd from having zombies
+children). The way they've done it makes waitpid systematically returns in error with errno
+set with ECHLD although job has been correctly executed by the forked process.
+On such error, our previous implementation of ueventd makes ueventd exits.
+ueventd is monitored by a watchdog that detects its death, increments a counter and relaunches it.
+If the counter goes too high during a defined period, the system decides to make a "reboot recovery".
+
+This patches does following:
+- add a function to google libnl2 needed by iw (nl_socket_set_cb)
+- make crda/iw statically links it to google libnl2
+- prevent crda from calling undefined google libnl2 undefined function (nl_wait_for_ack).
+This one is not mandatory for its correct execution.(we did not add them to libnl2 due to google libnl2 issues)
+- in ueventd, remove waitpid handling for crda execution since it is no more valid and since we don't need to
+check crda return code.
+- on CRDA uevent receive, init tries to exec crda.
+An execv error happens when crda binary is not present.
+crda is not present in BCM based platform cause it is not
+used by the bcm chips (regulatory domains are managed internally).
+This patch prevents this error.
+
+Change-Id: Id326f678be053b706516d27da82500f971dfea8f
+Orig-Change-Id: I2b78fdd6c4ed3a6955e9eb7d8b6223e2e9f9f065
+Category: device enablement
+Domain: CWS.WIFI-TI
+Origin: upstream
+Upstream-Candidate: no,proprietary
+Orig-Change-Id: I84a089c00357a580a773a102773a81a7fdcd63e4
+Signed-off-by: Jeremie GARCIA <jeremiex.garcia@intel.com>
+Reviewed-on: http://android.intel.com:8080/32534
+Reviewed-by: Yin, Fengwei <fengwei.yin@intel.com>
+Reviewed-by: Regairaz, JulieX <juliex.regairaz@intel.com>
+Tested-by: Zurmely, PierreX <pierrex.zurmely@intel.com>
+Reviewed-by: buildbot <buildbot@intel.com>
+Tested-by: buildbot <buildbot@intel.com>
+Signed-off-by: Jonathan DE CESCO <jonathan.de.cesco@intel.com>
+
+
+0d5a7358ce119c9f85a881e1ecffcb439dcb3296
+Author: Russ W. Knize <Russ.Knize@motorola.com>
+Date: Sat, 7 Jun 2014 23:40:00 -0700
+fs_mgr: support multiple file systems on a mount point
+
+This is a combination of 3 commits pulled from Motorola's github for
+allowing f2_mgr to have "fallback" handling for a mount point.  This
+is most useful in the case of f2fs where some variants may be formatted
+ext4 and some f2fs.  These device can now be supported in 1 fstab.
+
+Example snippet of fstab.* for userdata mount point:
+/dev/block/platform/msm_sdcc.1/by-name/userdata    /data        ext4    rw,discard,nosuid,nodev,noatime,nodiratime,noauto_da_alloc,nobarrier    wait,check,encryptable=footer
+/dev/block/platform/msm_sdcc.1/by-name/userdata    /data        f2fs    rw,discard,nosuid,nodev,noatime,nodiratime,inline_xattr                 wait,encryptable=footer
+
+Changes in logic ignore 1st failure as an automatic assumption of encryption.
+Instead fstab is checked for another line describing mount point (2 retries)
+Once all retries fail, encryption is assumed.
+
+NOTE: Some logic was removed from the original sources: If userdata failed to mount
+and was not encrypted a format of the filesystem was forced as a way of recovering
+the device.  Most custom ROM users have access to recovery where they can decide
+what to do in this case.
+
+REFERENCE COMMITS:
+
+IKJBMR2-6556: don't assume that mount failure implies encryption
+https://github.com/MotorolaMobilityLLC/system-core/commit/f3c3b19f93967952e1811cad82d5a0ef5bbfcad3
+
+fs_mgr: support multiple file systems on a mount point
+https://github.com/MotorolaMobilityLLC/system-core/commit/84ea2cd252515384a254b52dfd84721b885707ab
+
+fs_mgr: rename "recover_userdata" relic to join fs_mgr
+https://github.com/MotorolaMobilityLLC/system-core/commit/a4ef7c2c321b71496a13066af94b4b1cb557dd28
+
+Change-Id: I682580d2a756bff4dba75760e0f117d95613e790
+
+

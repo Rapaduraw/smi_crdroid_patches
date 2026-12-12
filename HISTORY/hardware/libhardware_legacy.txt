@@ -1,0 +1,21 @@
+f68f89cf75044fa18442dbcaad5453eb1c436951
+Author: Francois Gaffie <francois.gaffie@intel.com>
+Date: Tue, 30 Apr 2013 17:19:18 +0200
+Add Stream Flags key to setParameters
+
+BZ: 70126
+[CLEAN]
+
+Audio Route Manager needs to know the type of stream to take the
+appropriate routing decision (eg direct Output, MP3 Offload).
+It must be define as key and filled by the policy.
+
+Category: device enablement
+Domain: AudioComms-Common
+Origin: internal
+Upstream-Candidate: yes
+Change-Id: I43a568c0333ead6c9acf15ca66563444109e9c57
+Orig-Change-Id: Ib0f538092d997254bab1af147eeca90647a88e5d
+Signed-off-by: Francois Gaffie <francois.gaffie@intel.com>
+
+

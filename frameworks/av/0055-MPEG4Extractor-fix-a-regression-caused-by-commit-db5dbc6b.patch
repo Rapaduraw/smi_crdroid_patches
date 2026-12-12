@@ -1,0 +1,32 @@
+From c7db44e22d062ecf85267b78d3ab55609e07c3f5 Mon Sep 17 00:00:00 2001
+From: Dan Liang <dan.liang@intel.com>
+Date: Fri, 17 Jan 2014 14:07:28 +0800
+Subject: [PATCH] MPEG4Extractor: fix a regression caused by commit db5dbc6b
+
+BZ: 164599
+
+Only update the offset by adding 44 when the atom 'wave' is found.
+
+Change-Id: I0f4110e6d3dccc073f108934fd20c2df3e2e26b1
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+---
+ media/libstagefright/MPEG4Extractor.cpp | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/media/libstagefright/MPEG4Extractor.cpp b/media/libstagefright/MPEG4Extractor.cpp
+index fada4a7cc1935920cb68a2b0f83a3e84e028105d..864bbf401ecc6a073b4588975b39576716fe7be3 100644
+--- a/media/libstagefright/MPEG4Extractor.cpp
++++ b/media/libstagefright/MPEG4Extractor.cpp
+@@ -1612,8 +1612,6 @@ status_t MPEG4Extractor::parseChunk(off64_t *offset, int depth) {
+                 next_chunk = ntohl(next_chunk);
+                 if (next_chunk == FOURCC('w', 'a', 'v', 'e'))
+                     *offset = data_offset + 44;
+-                else
+-                    *offset = data_offset + 28;
+             }
+ #ifdef QCOM_HARDWARE
+             }

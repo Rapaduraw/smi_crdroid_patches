@@ -1,0 +1,21 @@
+From 9f1acbd8aede461a0f21b49bbd09d41d6f772ec5 Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:48:37 -0300
+Subject: [PATCH] Settings: Translate camera standby option to pt-BR
+
+---
+ res/values-pt-rBR/cm_strings.xml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/res/values-pt-rBR/cm_strings.xml b/res/values-pt-rBR/cm_strings.xml
+index 0f7d8e539d54339cdb2e9e27953d0dbf8183313b..1e0a939dbfb20aa6b633c4e6a58559d7ce484d4e 100644
+--- a/res/values-pt-rBR/cm_strings.xml
++++ b/res/values-pt-rBR/cm_strings.xml
+@@ -1021,4 +1021,7 @@ Opções adicionais estão disponíveis ao pressionar continuamente uma linha. A
+   <string name="lock_to_cyanogen_create_account_msg">O seu dispositivo usa uma senha de conta Cyanogen para proteger seu dispositivo mesmo no evento das configurações de fábrica serem restauradas. Você precisará criar uma conta Cyanogen.</string>
+   <string name="lock_to_cyanogen_disable_msg">Desativando esta funcionalidade permitirá que um usuário não autorizado restaure seu dispositivo para as configurações de fábrica se ele for roubado. Seus dados pessoais podem não ser protegidos. Você deseja desativar esta função?</string>
+   <string name="lock_to_cyanogen_master_clear_warning">A Proteção do Dispositivo está ativada. Por favor, desative para continuar a restaurar o seu dispositivo.</string>
++
++    <string name="camera_launch_on_hold_title">Abrir câmera</string>
++    <string name="camera_launch_on_hold_summary">Mantenha o botão da câmera pressionado para abrir a câmera segura</string>
+ </resources>

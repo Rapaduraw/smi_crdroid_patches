@@ -1,0 +1,34 @@
+From 4789da1a3e2c0a789b9c3a4a196f45e690123330 Mon Sep 17 00:00:00 2001
+From: Tianmi Chen <tianmi.chen@intel.com>
+Date: Thu, 16 Jan 2014 13:19:15 +0800
+Subject: [PATCH] libstagefright: A fix to allow more TS clips to be played
+
+BZ: 164054
+
+Ignore seek operation for TS clips, then playback can be
+continued.
+
+Change-Id: Ib0c5f30e2ea28129a59bec686a482c1b8827a534
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Tianmi Chen <tianmi.chen@intel.com>
+---
+ media/libstagefright/mpeg2ts/MPEG2TSExtractor.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/media/libstagefright/mpeg2ts/MPEG2TSExtractor.cpp b/media/libstagefright/mpeg2ts/MPEG2TSExtractor.cpp
+index d449c34259b050e597da03449106eaca2d897848..9b6ef8d38975429ce4fb4d4f267d09cc541e5b4a 100644
+--- a/media/libstagefright/mpeg2ts/MPEG2TSExtractor.cpp
++++ b/media/libstagefright/mpeg2ts/MPEG2TSExtractor.cpp
+@@ -88,7 +88,8 @@ status_t MPEG2TSSource::read(
+     int64_t seekTimeUs;
+     ReadOptions::SeekMode seekMode;
+     if (mSeekable && options && options->getSeekTo(&seekTimeUs, &seekMode)) {
+-        return ERROR_UNSUPPORTED;
++        ALOGW("Seek may not be supported here!");
++        //return ERROR_UNSUPPORTED;
+     }
+ 
+     status_t finalResult;

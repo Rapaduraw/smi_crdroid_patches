@@ -1,0 +1,43 @@
+From b4ce276c0c4dea787e16e6ae31d45b1fbc39ce4e Mon Sep 17 00:00:00 2001
+From: hongfuru <hongfu.ruan@intel.com>
+Date: Mon, 5 Aug 2013 15:40:09 +0800
+Subject: [PATCH] set NALLength for MP4 file, rather than copy original one
+
+the mentioned MP4 clip has NAL length size 2, rather than 4 as usual.
+Since video encoder's output buffer always has nal length equals 4, we
+need to update avcC information to 4 bytes, or chunk parsing for intermediary
+clip(vid0.3gp) will have trouble with incorrect size information.
+
+Change-Id: I86dbf8db086b41885ee47ea7eeb988a1e172b58c
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: hongfuru <hongfu.ruan@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+---
+ libvideoeditor/vss/3gpwriter/src/M4MP4W_Writer.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/libvideoeditor/vss/3gpwriter/src/M4MP4W_Writer.c b/libvideoeditor/vss/3gpwriter/src/M4MP4W_Writer.c
+index cdfc441c0d589a688311596ab215c1cb11adf99c..7faedea79c7999bfc538ec6fc153e946fb240ed1 100755
+--- a/libvideoeditor/vss/3gpwriter/src/M4MP4W_Writer.c
++++ b/libvideoeditor/vss/3gpwriter/src/M4MP4W_Writer.c
+@@ -4253,6 +4253,17 @@ M4OSA_ERR M4MP4W_closeWrite( M4OSA_Context context )
+                     mMp4FileDataPtr->videoTrackPtr->DSI[1]);
+                 return M4ERR_PARAMETER;
+             }
++             /* [BZ 124569]some clips may have nal length size other than 4 as usual.
++              * video encoder's output buffer always has nal length equals 4,
++              * so we uniform it to 4 bytes here, or chunk parsing will have trouble
++              * with incorrect size information.
++              */
++            if((mMp4FileDataPtr->videoTrackPtr->DSI[4] & 0x03) !=0x03) {
++                mMp4FileDataPtr->videoTrackPtr->DSI[4] |=  0x03;
++                M4OSA_TRACE2_2("modify nal length from original %#x to %#x",
++                                                        (mMp4FileDataPtr->videoTrackPtr->DSI[4] & 0x03) +1,
++                                                        mMp4FileDataPtr->videoTrackPtr->DSI[4]+1);
++            }
+             // Do not strip the DSI
+             CLEANUPonERR( M4MP4W_putBlock(mMp4FileDataPtr->videoTrackPtr->DSI,
+                 mMp4FileDataPtr->videoTrackPtr->dsiSize,

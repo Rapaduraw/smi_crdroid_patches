@@ -1,0 +1,10 @@
+40b1f15b0dcc62c7012ed96a226764232adc4e05
+Author: Dan Pasanen <dan.pasanen@gmail.com>
+Date: Sun, 26 Oct 2014 22:06:53 -0500
+upstream from korg
+
+individual commits here: https://github.com/invisiblek/android_external_f2fs-tools/commits/cm-11.0
+
+Change-Id: I6f4ed0a7ca43501f6681702b7ffec47159ac4b59
+
+

@@ -1,0 +1,1248 @@
+4f635b20ef64aaf4e65ca6d35feab85b932dd7c9
+Author: Tianmi Chen <tianmi.chen@intel.com>
+Date: Wed, 21 Nov 2012 19:49:06 +0800
+Add ThreadedSource to Stagefright framework
+
+This patch adds ThreadedSource to Stagefright framework. It
+allows to start Media Source in separate threads and can
+significantly improve software codec (such as VP8 decoder)
+performance.
+
+Change-Id: I7652b6f365ece40ee1d12ef6e8033de85fe97a66
+Category: aosp improvement
+Domain: Video.Media-local playback
+Origin: internal
+Signed-off-by: wfeng6 <wei.feng@intel.com>
+Signed-off-by: Yuanjun Huang <yuanjun.huang@intel.com>
+
+
+e341010296a67cc2b9b77b40e30e225be50abb99
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 30 Apr 2013 14:13:27 +0800
+Extend MPEGExtractor to support "qt" type
+
+1. Check if the major brand is 'qt ' in box 'ftyp' to support quicktime mp4 clips;
+2. If there are some invaild data at the end of one box, skip them and keep parsing.
+
+Category: aosp improvement
+Domain: Video.Media-container
+Origin:
+Change-Id: I8c7d8e355a63c6a999184afc3c6ea9835e24bb7e
+Signed-off-by: Weian Chen <weian.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: Yuanjun Huang <yuanjun.huang@intel.com>
+
+
+6cfd6bc455ce7df5e49105d45724b301d1e1ab5e
+Author: ywan171 <yi.a.wang@intel.com>
+Date: Tue, 22 Jan 2013 22:13:22 +0800
+libstagefright: If nativewindow equals null, do not set scale mode
+
+if nativewindow == NULL,native_window_set_scaling_mode will cause
+TOMBSTONE error, add protection before native_window_set_scaling_mode
+
+Change-Id: Icd94eaa129ff65f77a1bac9a17af18aa494b269e
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+0c05537a81f5ef06a47c8d36948e5595743c70a9
+Author: ywan171 <yi.a.wang@intel.com>
+Date: Sat, 15 Dec 2012 21:55:50 +0800
+libstagefright: enhance error handle for NuCachedSource2
+
+enhance error handle for NuCachedSource2.When invalid offset(<0) resulted from a asf clip without
+simple index object is passed to readAt,return error.
+
+Change-Id: I38a13a62bc35683c099d14e0c27dbe66f2684ab5
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+41c1f11ed25db8bca24047bbe4acf7bf62018cb0
+Author: Jason Hu <jason.hu@intel.com>
+Date: Thu, 26 Jul 2012 17:25:57 -0400
+To fix video flicking issue when rendering through overlay.
+
+Currently, hw overlay need always hold an output buffer until flip
+to another buffer. So we should hold two more buffers in surface
+texture back end to avoid blocking on dequeue buffer by decoder.
+
+Change-Id: I07a6b40b7664a37e9549e43146969946ca3006e0
+Category: feature differentiation
+Domain: Video.Rendering-HDMI
+Origin: internal
+Signed-off-by: Jason Hu <jason.hu@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>.
+
+
+5cbaea86f19c690cf9bbd4774a7497a574781a65
+Author: Gu, Wangyi <wangyi.gu@intel.com>
+Date: Tue, 21 Aug 2012 09:37:56 +0800
+Update the rotation information before playing new clips
+
+The rotation degree information must be updated when
+playing several video clips one by one in video editor.
+The clips use the same ANativewindow to render video frames.
+If the first rendered clip have 90, 180 or 270 rotation
+degrees, the following clips will also use the this
+information to rotate. This is not right. Rotation degree
+must be updated before rendering frames of a new video clips.
+Original BZ: 33132
+
+DO NOT UPSTREAM!
+
+Change-Id: Ib00e6e0777bae489237384e9ef933c0310bbb800
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: 33132
+Signed-off-by: Gu, Wangyi <wangyi.gu@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+e70a50e8d6a408387c85eec132db5d350dac082f
+Author: Gu, Wangyi <wangyi.gu@intel.com>
+Date: Tue, 15 Jan 2013 10:01:22 +0800
+Movie studio: fix a memory leak issue in the AOSP code
+
+It's an android defect, connect()/disconnect() of OMXClient need be called in a pair,
+if miss calling disconnect() while connect() is called, a memory leak will happen.
+
+Change-Id: I91f6c6af9b6567b4af73fe4cfbed118edcaaccbd
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: Gu, Wangyi <wangyi.gu@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+ed02e04ee8397cf7df04a103877b389287f02913
+Author: wfeng6 <wei.feng@intel.com>
+Date: Fri, 26 Jul 2013 17:01:37 +0800
+Update the crop information before dequeue buffers from NativeWindow
+
+In video editor application, if the 1st item is a clip and the 3rd
+item is an image, the crop information will not be updated. This
+causes the picture is stretched in the preview window.
+
+In this patch, the crop information will be updated before dequeue
+buffers from NativeWindow.
+
+Change-Id: I796c8f7ffde981450f7221d0c0e33369bf5a2ac4
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: wfeng6 <wei.feng@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+48fcf83e8355092e4f49f242791f498b0495494a
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Fri, 18 Jan 2013 14:31:37 +0530
+Klocwork Fix required in Stagefright engine.
+
+Klocwork issue #2817: Resource acquired to 'new(sizeof(FileSource))->mBuffer.mLock.mMutex'
+at line 147 may be lost here. Also there are 3 similar errors on line(s) 193, 196.
+Fix: 'source' is cleared before returning NULL, to avoid resource leak.
+[DataSource.cpp | CreateFromURI() | line 193].
+
+Klocwork issue #5255: Resource acquired to 'new(sizeof(FileSource))->mBuffer.mLock.mMutex'
+at line 222 may be lost here. Also there is one similar error on line 310.
+Fix: 'source' (only if it is FileSource) is cleared before returning from function
+fetchFile(), to avoid resource leak.
+[LiveSession.cpp | fetchFile() | line 298, 313].
+
+Change-Id: I899a1f309bcca4f1afdcf36737969a33c33368a3
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+62818a714d4804a2f69616289bccc3faaf62d7ef
+Author: Liu Bolun <bolunx.liu@intel.com>
+Date: Tue, 11 Sep 2012 11:29:48 +0800
+Adding free heap when start encode fail.
+
+we should hanlde error occur in initialization that calling
+MediaSource::stop()when mState equals to LOADED_TO_IDLE,
+it means OMXComponet is initializing only in initialization stage.
+In addition, we not only stop mediasource, but also free buffer for
+OMXCodec ports avoid memory leak.Modifying code style.
+
+Change-Id: I1fe805721cc9ed65d80432faf034328be0725843
+Category: aosp improvement
+Domain: Video.Media-Framework
+Origin: internal
+Signed-off-by: Liu Bolun <bolunx.liu@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+b4ce276c0c4dea787e16e6ae31d45b1fbc39ce4e
+Author: hongfuru <hongfu.ruan@intel.com>
+Date: Mon, 5 Aug 2013 15:40:09 +0800
+set NALLength for MP4 file, rather than copy original one
+
+the mentioned MP4 clip has NAL length size 2, rather than 4 as usual.
+Since video encoder's output buffer always has nal length equals 4, we
+need to update avcC information to 4 bytes, or chunk parsing for intermediary
+clip(vid0.3gp) will have trouble with incorrect size information.
+
+Change-Id: I86dbf8db086b41885ee47ea7eeb988a1e172b58c
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: hongfuru <hongfu.ruan@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: chuzhoux <chux.zhou@intel.com>
+
+
+5795ec4c8f87dfd62bd371201df830c8ae4d0185
+Author: hongfuru <hongfu.ruan@intel.com>
+Date: Fri, 15 Nov 2013 15:57:29 +0800
+reset time info before changing audio source for quicker sync
+
+root cause:
+sometimes mPositionTimeMediaUs is updated in VideoEditorAudioPlayer::fillBuffer()
+too late then bring big gap between audio and video's time stamp.
+It's OK for long clip transition because A/V will sync sooner or later. But for short
+period(~0.5s) transition, transition video frames would be dropped up before sync is
+achieved, then transition effect couldn't be observed.
+
+solution:
+call seekto(0) to clear mPositionTimeMediaUs before changing audio source.
+
+Change-Id: Id9a1a457f363bfcf3dab297393e5b09861066224
+Category: aosp improvement
+Domain: Video.Media-video editor
+Origin: internal
+Signed-off-by: hongfuru <hongfu.ruan@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+5f9419ece66c174e206ff22616f49c9547db29a5
+Author: Arulselvan M <arulselvan.m@intel.com>
+Date: Thu, 30 May 2013 16:37:28 +0530
+Enable IA optimised resampler for JB
+
+BZ: 53644
+
+This patch contains changes to enable IA optimized SRC.
+
+Category: Feature Differentiation
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: Internal
+Upstream-Candidate: no, proprietary
+
+Signed-off-by: Manjunath <manjunathx.b.s@intel.com>
+
+Change-Id: Ic135831bbe236cc443dee9e2b1156f6e8de53ba7
+Orig-Change-Id: I3c130e569e73a3135dfbd514a8adb5a40007ba08
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+86ae36ae7f4d61d93efc7786a2cd93eb1deebc49
+Author: Dan Liang <dan.liang@intel.com>
+Date: Sun, 28 Apr 2013 16:47:57 +0800
+libstagefright: enable video hw rotation
+
+BZ: 69069 74797
+
+original patch:
+57996:libstagefright: Pass rotation info to hal
+58939:libstagefright: Pass native window handle to hal.
+73396:libstagefright: connect api after new surface texture client because
+need to get the client info initialized from surface texture back end.
+121216:libmediaplayerservice: check surfaceTexture before nativewindow api
+disconnection or connection
+
+Category: device enablement
+Domain: Video.Rendering-rotation
+Origin: internal
+Upstream-Candidate: no
+
+Change-Id: Ic0b6dccbdb800882bec79b68fd023cfa99cc745f
+Orig-Change-Id: I78e14a1a2b17dc296c7d9317a714c365c48546d6
+Orig-Change-Id: I751e7dea4837cb82b0b807e13d66b6a2fea8cadb
+Signed-off-by: Jason Hu <jason.hu@intel.com>
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+[PORT FROM MAIN]libmediaplayerservice: check surfaceTexture before nativewindow api disconnection or connection
+
+BZ: 74797
+
+nativewindow api disconnect or connect when surfaceTexture equals NULL will cause
+TOMBSTONE error, should check surfaceTexture before native window api disconnection or
+connection
+
+Orig-Change-Id: I28c7cf9210a70d59a4226b282018332746f58722
+
+
+51cf56de2649083a3b653cd813670be106e25455
+Author: Zhang Qingwu <qingwu.zhang@intel.com>
+Date: Thu, 2 Jan 2014 18:01:37 +0800
+Camera Service: When window is set to NULL, pass it to Camera HAL
+
+BZ: 157445 154465 161700
+
+When the window is destroyed, application sets mPreviewWindow to NULL
+before stopping the preview. Setting mPreviewWindow to NULL and disconnecting
+the window will release all related Graphic buffer handles. Camera HAL still
+uses those handles to map buffers and to copy frames asynchronously,
+causing a fatal crash.
+
+Solution: Camera service passes the NULL to Camera HAL before setting
+mPreviewWindow to NULL and disconnecting the window.
+
+Change-Id: I1cfa0c577339aa58fbc58c342afe680d26eb27b7
+Category: device enablement
+Domain: Camera-Framework
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Zhang Qingwu <qingwu.zhang@intel.com>
+
+
+a4fc80868485283278c249afcd1d427ead143e01
+Author: Kalle Lampila <kallex.lampila@intel.com>
+Date: Tue, 30 Apr 2013 15:27:19 +0300
+Camera service: fix deadlock
+
+BZ: 104720
+
+Release lock before return from CameraService::dump().
+
+Change-Id: Ia20b0921fc675a284f3b7f8d26e0e3596b5a8774
+Orig-Change-Id: I89d75f13bf82490929eafa1da9e88e7023abfb49
+Category: aosp improvement
+Domain: camera
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Kalle Lampila <kallex.lampila@intel.com>
+
+
+6d4137a7c0f856799fa2d40618a9c7de705b6198
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 00:59:55 +0200
+Fix type in Quirk and set BOARD_USES_MRST_OMX
+
+Change-Id: I5d05c6b0c83b8cd7190bea8a4b02d52a452532a3
+
+
+1c8a0fa3e4a0dbb04ef9d84f0a4bb83b135cbe36
+Author: Francois Gaffie <francois.gaffie@intel.com>
+Date: Fri, 23 Nov 2012 15:59:22 +0100
+Add Stream Flags key to setParameters
+
+BZ: 70126
+[CLEAN]
+
+Audio Route Manager needs to know the type of stream to take the
+appropriate routing decision (eg direct Output, MP3 Offload).
+It must be define as key and filled by the policy.
+
+Category: device enablement
+Domain: AudioComms-Common
+Origin: internal
+Upstream-Candidate: yes
+Change-Id: I73035f27445109d758d1cd6b213fa93108be19c0
+Orig-Change-Id: I32b477180173cf779576ca5c2a07db732d2c9979
+Signed-off-by: Francois Gaffie <francois.gaffie@intel.com>
+
+
+f027d14c44fab0a2c4245046bc07f5b53d408dd3
+Author: Gu, Wangyi <wangyi.gu@intel.com>
+Date: Mon, 16 Jun 2014 14:14:49 +0800
+let secure AVC use clear AVC component name to get quirk
+
+BZ: 203590
+
+we can't use secure AVC component name in media_codecs.xml
+for it will be treated as clear AVC component by cts test
+AdaptivePlaybackTest in android-cts-4.4_r3. And secure AVC
+component can't accept clear es as input currently.
+
+Change-Id: I3a6479ab471b9ccc96c247eda6ac37a822950326
+Category: aosp improvement
+Domain: Video.Media-framework
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Gu, Wangyi <wangyi.gu@intel.com>
+
+
+5ebf573a32ca2d3d15d6dcb7254d247bf68d6a32
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 24 May 2016 01:15:42 +0200
+Add FFmpeg software decoder VP9 to the mix
+
+2x times better than Google one
+
+Change-Id: Ieec2291a5ac7d8cd901a24397c6a416b30099129
+
+
+e4b9ab9d17855dce3c312b9e4c3ff7fc7b9e18a7
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Fri, 13 Jan 2017 19:23:30 +0100
+Enable some CIP codecs
+
+Improvement in performance
+
+Change-Id: I3fd50d08e2e30c1b081cf7bca882d9c58dbc1947
+
+
+ebc78a724773cf92174b0554e256084fc8726290
+Author: sadiqX, choudhari <sadiqx.choudhari@intel.com>
+Date: Sun, 14 Jul 2013 16:13:01 +0530
+Audio-MW: Enable OMX MP3 and AAC decoder support
+
+This patch will log the OMX plugin name that is created successfully.
+
+Signed-off-by: sadiqX, choudhari <sadiqx.choudhari@intel.com>
+
+Change-Id: I9e17a4c116db4f0be942d50c8f733a062f4a6082
+
+
+49f35f8309f0ad5040b107a791ac493027509ea9
+Author: sadiqX, choudhari <sadiqx.choudhari@intel.com>
+Date: Fri, 30 Aug 2013 17:32:45 +0530
+Enable use of OMX wrapped MDP decoder
+
+BZ: 134846
+
+This patch help the selection of soft OMX library which contains the name
+mp3dec_mdp for component OMX.Intel.mp3.decoder and aacdec_mdp for
+component OMX.Intel.aac.decoder
+
+Severity: medium
+
+Change-Id: Ic1b3b6b820d5d5ae6b615f15fb0f7581aa1f9d71
+Orig-Change-Id: I8bc89c459c8b0687bff9fb5be594d320da2ce16d
+Category: feature differentiation
+Domain: AUDIO_MEDIA-Audio Codecs
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: sadiqX, choudhari <sadiqx.choudhari@intel.com>
+
+
+5f93239ce5ac07d366b01ad967b2a03e77702ac0
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Thu, 23 Aug 2012 15:52:17 +0530
+Enabling AAC-ELD decoding support in CIP Codecs.
+
+BZ: 49870
+
+Add AAC-ELD Decoding capability - In CIP Codecs
+
+This fix provides capability to invoke Google-AAC-ELD decoding ONLY
+for AAC-ELD profiles and invoke the default Intel MDP optimized AAC
+decoding for other profiles.
+
+Category: feature differentiation
+Domain: AUDIO_MEDIA-Audio Codecs
+Origin: internal
+Upstream-Candidate: no, proprietary
+
+Change-Id: Ib4a855ab748b35722dabbb6f8936a8a053f17fab
+Orig-Change-Id: I021b8f1b2417e769b7cd28c0a91b1348f7644123
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+c6d4cc00a8a46801812ddffa770e65f177bc7c0c
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Wed, 26 Sep 2012 19:33:00 +0530
+Audio-MW: Not able to play AAC-LD files through music app.
+
+BZ: 56637
+
+Currently MDP Intel optimized AAC decoder suite doesn't have AAC-LD
+decoding capability.
+This fix provides capability to invoke Google AAC decoder for AAC-LD
+decoding.
+
+Category: Feature Differentiation
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: Internal
+Upstream-Candidate: no, proprietary
+
+Change-Id: I8eba0ca17294c5809942c2006f60402bc1d021e3
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+Orig-Change-Id: I928fcfa56969df384aff326b18078703430981f3
+
+
+d437660fe2113ea4fee1c7159fe9a90ac6430b59
+Author: Charitardha <satya.charitardha.jayanti@intel.com>
+Date: Mon, 6 Aug 2012 17:42:06 +0530
+Audio loss when playing .mp4 clip with mp3 audio
+
+BZ: 50758
+
+Setting correct mime type according to the object type
+indication in MPEG4Extractor will fix the issue.
+
+Category: feature diffrentiation
+Domain: AUDIO_MEDIA-Audio Codecs
+Origin: Internal
+Upstream-Candidate: no, proprietary
+
+Orig-Change-Id: Ic0a0f2a78b9d0705b58b98f340a29cb597ae15fe
+
+Change-Id: I3fc5ebe8134c21b1c23eeb0cbd95080db1669bb7
+Signed-off-by: Charitardha <satya.charitardha.jayanti@intel.com>
+Reviewed-on: http://android.intel.com:8080/80765
+Reviewed-by: M, Arulselvan <arulselvan.m@intel.com>
+Tested-by: M, Arulselvan <arulselvan.m@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+180b3c6adbef4255af58a47ec1962f5c05773459
+Author: Muthukumar K <muthukumar.kandasamy@intel.com>
+Date: Tue, 28 Aug 2012 19:01:19 +0530
+Playback of G711 file (44.1kHz, Mono, PCM_8) is not proper
+
+BZ: 53601
+
+G711 codec in Android assumes 8k as the sample rate. This has
+been changed to take the samplerate from the content.
+A new quirk is added for this.
+
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Codec
+Origin: Internal
+Upstream-Candidate: yes
+
+Change-Id: I98262fde6e642a571c3bef1b50e92ebf45c6a1ed
+Orig-Change-Id: I6529ca46596f71da52fff39083beca9a5ee1a7dc
+
+
+3ad20442f99b1e7df981498363542f8cd2d79015
+Author: Guoliang Ji <guoliang.ji@intel.com>
+Date: Thu, 4 Jul 2013 10:26:16 +0800
+refine the profile setting
+
+BZ:101039
+
+Refine the profile setting to enable the high profile encoding.
+
+Change-Id: Id5e638c8e69848e4ec9680ea6975c4ee8df01bc7
+Orig-Change-Id: I8badca7325e7b2863a3fdc6949e5424080ec163e
+Category: feature differentiation
+Domain: Video.Media-video recording
+Origin: internal
+Upstream-Candidate: no
+Signed-off-by: jiguoliang <guoliang.ji@intel.com>
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+1232cb97192c01ed621a48de206515d3b37007ac
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Wed, 17 Oct 2012 16:02:04 +0530
+Playback of the mp4_he_aac_v2 file is not supported (Metadata corrupted; erroraneous content).
+
+BZ: 59738
+
+In current MPEG4 Extractor, error is returned if number of channels are zero.
+Due to which playback of some files is not supported.
+With this fix, removing the check for numChannels from MPEG4Extractor, as this
+condition (zero Channels) has been handled in UMCDecoder.h.
+
+Change-Id: I836fd5f0ecc218410f36d45765eb487af6ef692f
+Orig-Change-Id: Iffc5d466adb6f7da37f0c08ef3bef7e1a9cfe438
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+
+
+5f83b267f23916496676e195b46ce379a3fcd4d9
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Sat, 11 Feb 2017 21:46:46 +0100
+ACodec: don't use CIP decoders
+
+When using ACodec for codec allocation, CIP decoders don't work here.
+ACodec users only use the OMX "node" to allocate decoders.
+So most streaming players will use google decoders instead.
+
+Change-Id: Ifa9cf58c8e534b5aea425f39169a3d1942588077
+
+
+78c082ab5cf078ffb31d05f66c30632522d4e2cc
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 30 Apr 2013 14:27:27 +0800
+Enable dynamic resolution change on JellyBean
+
+BZ: 49730
+
+Original patch:
+46646 (BZ: 34019)
+
+support dynamic resolution change both for local playback and streaming
+
+Change-Id: I42c1d7ae51f9642b7f319b024e8c419b7c3caa78
+Orig-Change-Id: I7be1ea94f71a3b9b946a8aedbbd6578825943cf3
+Category: aosp improvement
+Domain: Video.Media-video codec
+Origin:
+Upstream-Candidate: yes
+Signed-off-by: Weian Chen <weian.chen@intel.com>
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+517874dc7c79deb4b51fcf5f68573cedc5fa0287
+Author: Mazhar <mazharx.sameullah@intel.com>
+Date: Tue, 16 Oct 2012 19:00:10 +0530
+KW: Double freeing of freed memory in class 'AudioResamplerIA'
+
+BZ: 61975
+
+The AudioResamplerIA class is derived from AudioResampler class and when multiple
+objects of AudioResamplerIA class is created, the memory allocated for mContext
+in the constructor may get freed more than once in the destructor. The changes will
+ensure that copying of constructor does not happen.
+
+Change-Id: I18dc151ee2cd12d172c8653ae18e3ce358c61a60
+Orig-Change-Id: I56918e349530a143bf3548f94c06a4864b134f20
+Category: feature differentiation
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Mazhar <mazharx.sameullah@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+8da6b60dc13319fc95d79c77d44786bf913abe11
+Author: Arulselvan M <arulselvan.m@intel.com>
+Date: Fri, 31 May 2013 22:53:50 +0530
+During playback of ALAC5.1 and multichannel wave files Audio is not heard on IHF
+
+BZ: 57613
+
+This patch contains changes in AudioMixer.cpp. Currently mutli-channel SRC
+isn't added, so change is done to use stereo when multi-channel downmix
+buffer is present.
+
+Change-Id: Ib8fc5b01d3679d7df2838fc22e8296a2aaa139b3
+Orig-Change-Id: Ia002e4240211e690bffb82d6de4341bcd9a3117a
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Framework
+Origin: internal
+Upstream-Candidate: no, needsrework
+Signed-off-by: Manjunath <manjunathx.b.s@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+20c80bde4c7a46932119c4a0cc3887fb9f90e031
+Author: Arulselvan M <arulselvan.m@intel.com>
+Date: Fri, 31 May 2013 00:04:22 +0530
+Audio files with 64/88.2/96 Khz sample rate can not play.
+
+BZ: 56363
+
+The issue is due to the initial check verifying whether the
+sampling rate is supported by Intel SRC and then playing
+only the Intel SRC supported sampling rates. Putting this
+check only for larger sampling rates > 2*(maximum supported
+sampling rate) will allow the files having sampling rates
+(64/88.2 Khz) <= 2*(maximum supported sampling rate),
+that are not supported by Intel SRC to be played. Putting a
+check for Intel SRC supported sampling rates in AudioTrack
+will allow files having sampling rate of 96 Khz to be
+played. This patch also enables logs for AudioResampler and
+AudioResamplerIA.
+
+Change-Id: I729a82890d4d0a711983e2da96f850fd7e625cf3
+Orig-Change-Id: Ief741aabe7274de729727852a349d27cfa10d740
+Category: feature differentiation
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Charitardha <satya.charitardha.jayanti@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+78193a40c9513864a6b12ff952e10fde4b649d2f
+Author: Divya Prakash <divya1.prakash@intel.com>
+Date: Wed, 4 Dec 2013 09:39:37 +0530
+Avoid multiple deletion&creation of Google Resampler nonsupported SR
+
+BZ: 151321
+
+When an audio track has a non -standard sampling rate,the
+google resampler object is created instead of Intel SRC .
+However ,when the sampling rate is dynamically changed,
+the google resampler object is getting deleted and again
+recreated for every mix buffer .This leads to glitches in
+audio in the case of non-standard input sampling rate .
+
+This fix ensures that the Google resampler object is created
+and deleted only once.
+
+Change-Id: Ieb54b4da2ac492a48aa8fead3aa5005e7451059d
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Flinger
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Divya Prakash <divya1.prakash@intel.com>
+
+
+e337e66673283bd990a6058fd32873ebdee63c1a
+Author: Richard Tang <richard.tang@intel.com>
+Date: Tue, 30 Apr 2013 13:27:50 +0800
+FileSource: fread/fseek operation optimization in FileSource
+
+BZ: 48562
+
+It's for fread/fseek optimization and also bug fixing for those introduced by that
+
+details:
+R3 original patch:
+44381: libstagefright: Fix a file length offset overflow issue(BZ: 32335)
+30055: FileSource: Patches porting from R2 to R3(BZ: 18507)
+
+R2 original patches:
+20231: Filesource: add file end checking while read data from buffer(BZ: 8273 9853)
+13487: FileSource: optimize the fread/fseek operation(BZ:4119)
+21103: libstagefright: There is a crash log be created when play a deleted mp3 file from(BZ 9931 )
+19056: FileSource: add mFile checking before using(BZ:9122)
+
+Change-Id: I020de1508fb5a38ddbde2cf52824af1646f56492
+Orig-Change-Id: Ied6ac7b4d99b4b4b87a44bb754f76c90a1ed2ca0
+Category: aosp improvement
+Domain: Video.Media-local playback
+Origin: internal
+Upstream-Candidate: no
+Signed-off-by: Weian Chen <weian.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+76d45a0bab49bad4e51fe755ce6bc84f647f2749
+Author: Tianmi Chen <tianmi.chen@intel.com>
+Date: Thu, 2 May 2013 16:36:02 +0800
+libstagefright: optimize video event in Awesomeplayer to avoid frame drop issue
+
+BZ: 77315
+
+enhancement for media data reading from file and priority
+improvement for video event thread
+
+BZ: 84042
+
+Some file types are not supported for media data prefetching, which should
+be excluded in our optimization.
+
+BZ: 81360
+
+Fix a klocwork issue that WHILE statement may fall into
+infinite loop.
+
+Change-Id: I7a3f93bb70432eb9dec6f15430c7373b3ec27640
+Orig-Change-Id: Id4ce341e96d10e56a56b93a59ba1a4454804a080
+Category: aosp improvement
+Domain: Video.Media-local playback
+Origin: internal
+Upstream-Candidate: no
+Orig-Change-Id: Iac068383f56b53dcbe6b944bc0aa61650b72384b
+Signed-off-by: Tianmi Chen <tianmi.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+f37ae93a31eb16205aec6c4d297a8e763d7ea099
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Fri, 27 Jul 2012 11:27:58 +0530
+Latency optimization in bufferCount / MW (Audio android framework).
+
+BZ: 26849
+
+BufferCount for AudioSink/AudioTrack is changed to 2 from 4. This
+is done to improve the latency for the audio buffer.
+
+Orig-Change-Id: I7c5845b9e97513c46c2d8886d31169f417a8844b
+Category: feature differentiation
+Domain: AUDIO_MEDIA-LPA
+Origin: internal
+Upstream-Candidate: no, propreitary
+
+Change-Id: Ic14d0b135e35dd2c8e39f962f7e83cc9aad730ab
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+Reviewed-on: http://android.intel.com:8080/77920
+Reviewed-by: Yao, Yong <yong.yao@intel.com>
+Reviewed-by: Kandasamy, Muthukumar <muthukumar.kandasamy@intel.com>
+Reviewed-by: M, Arulselvan <arulselvan.m@intel.com>
+Tested-by: M, Arulselvan <arulselvan.m@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+0299466e137f990b5cacad1f7e51c92b0a276801
+Author: Steve Kondik <steve@cyngn.com>
+Date: Thu, 21 May 2015 16:58:06 -0700
+stagefright: Fix issues with software decoders
+
+ * Fix MKV thumbnails
+ * Fix VC1 thumbnails
+ * Fix FFMPEG thumbnails
+ * Fix trial decoder
+ * Fix edge cases with WMV3/VC1 playback
+ * Fix a state issue which caused some codecs to get wrong configuration
+
+Change-Id: I09599166aa24bcff53f91e43de096c4fad8ca7ad
+
+
+b8625cf5a78ba7f523b775cd3e519d5e639c4df1
+Author: Steve Kondik <steve@cyngn.com>
+Date: Mon, 28 Dec 2015 13:08:26 -0800
+stagefright: Those who cannot remember history are doomed to repeat it
+
+ * A new sniffer might want to defer it's work based on the
+   knowledge already gained by those who have already sniffed.
+ * This is the case for our FFMPEG sniffer, which is pretty awesome
+   in that it is able to fill in all the gaps and detect almost
+   anything, however the cost is additional latency during scanning
+   and startup.
+ * As we cycle thru each sniffer, feed the current score to the next.
+   It is up to the extractor to use this knowledge wisely.
+ * Additionally, print some metrics on how long the sniff took.
+
+Change-Id: I5dc8de11ed4939a01eabb0cae0b4e1e71d991eea
+
+
+29b5477f6790a697a50593d8a11b5a0b1217f79d
+Author: Charitardha <satya.charitardha.jayanti@intel.com>
+Date: Thu, 23 Aug 2012 14:07:16 +0530
+Enable ALAC Decoder
+
+BZ: 53589
+
+Created ALAC Decoder header and OMX Extension header
+for adding new OMX Extension indices for ALAC OMX-SF
+plug-in for JellyBean. Implemented the ALAC format
+extractor as a standard stagefright plug-in
+component, enabling the standard media player to
+recognize ALAC content, unpack the elementary
+stream, and pass it to the ALAC decoder engine.
+Added new meta data keys for ALAC.
+
+Category: feature differentiation
+Domain: AUDIO_MEDIA-Audio Codecs
+Origin: 3rd-party Apple
+Upstream-Candidate: no, proprietary
+
+Orig-Change-Id: I8b6fa7af45c12a018c77e8de9bce18ac09db9823
+Signed-off-by: Charitardha <satya.charitardha.jayanti@intel.com>
+Reviewed-on: http://android.intel.com:8080/75496
+Reviewed-by: M, Arulselvan <arulselvan.m@intel.com>
+Tested-by: M, Arulselvan <arulselvan.m@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+
+Change-Id: I03d704e21a9429f6f3cb798b42df7c94b1d0ac9a
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+5df0f322f0852a42943502fb1ce2b930ab4f93a1
+Author: Manjunath <manjunathx.b.s@intel.com>
+Date: Fri, 7 Sep 2012 18:52:14 +0530
+Playing OGG format throws error that playback not supported.
+
+BZ: 49659
+
+This patch contains Changes in OggExtractor.cpp. The
+"timeUs" is calculated only when mGranulePosition > 0.
+
+Orig-Change-Id: Ied8556f1217d24505a341fe52e1ff326bcbb0ee6
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Codec
+Origin: internal
+Upstream-Candidate: no, needs rework
+
+Change-Id: Ice7a8ebc8a1f86d8ee98112e15908156a55c1f1d
+Signed-off-by: Manjunath <manjunathx.b.s@intel.com>
+Reviewed-on: http://android.intel.com:8080/77918
+Reviewed-by: Yao, Yong <yong.yao@intel.com>
+Reviewed-by: Kandasamy, Muthukumar <muthukumar.kandasamy@intel.com>
+Reviewed-by: M, Arulselvan <arulselvan.m@intel.com>
+Tested-by: M, Arulselvan <arulselvan.m@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+dbb4e45417b522c769e4919afc6cc434f0af2d5d
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 30 Apr 2013 13:50:23 +0800
+MPEG4Extractor: Ignore invalid 'stts' chunk when playing H263 clips for MPEG4Extrator
+
+BZ: 48862
+
+Original patch:
+32395 (BZ: 16520)
+
+The sample clips with amr_wb audio track can't be played, because the audio track(amr_wb) contains
+more than one `stts` chunks, and the first one is valid with version 0 and flag 0, others are invalid
+with error version number and flag. MPEG4Extractor will iterate all the `stts` chunks, once met the
+invalid `stts` chunk, the extractor will return error and exist. And return error is too much here, throw
+out a warning is just enough.
+
+Change-Id: I893ef8d95023b46e94724e4fa67b6818e0d298c5
+Orig-Change-Id: I6d039fa72d904da0c8fc8d62ffec59f649de49ec
+Category: aosp improvement
+Domain: Video.Media-container
+Origin:
+Upstream-Candidate: yes
+Signed-off-by: Weian Chen <weian.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+a8628080f51b878cf9ebb440ed181302610a932e
+Author: Chen Tianmi <tianmi.chen@intel.com>
+Date: Tue, 30 Apr 2013 14:17:10 +0800
+libstagefright: Ignore stsd box flag check for MPEG4Extractor
+
+BZ: 50109
+
+Ignore stsd box flag check to have more MP4 files played.
+
+Change-Id: Ib400345a837f34d3a497c380511b134700de3055
+Orig-Change-Id: Icbe9af5c8b1b9f046b0b8ddda9b48341261f8fae
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Tianmi Chen <tianmi.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: Yuanjun Huang <yuanjun.huang@intel.com>
+
+
+3a442609ba11c6e166ea8419613503ab989c9e19
+Author: ywan171 <yi.a.wang@intel.com>
+Date: Wed, 13 Nov 2013 20:29:37 +0800
+if seektime is invalid, return directly
+
+BZ: 150730
+
+The duration of live streaming is set to be -1ms, so when seek, the seektime will be -1ms
+if the seektime < 0, the hls will be blocked in seeking, causeing ANR
+
+Change-Id: Ib2038580eebbb85394154e2cbe24fa04c50d5be9
+Orig-Change-Id: I92c85e70191f66f75b2bff3dcf62b6c63992c0e5
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+f6f43958434dc3a96b687f1bc136311c739244b2
+Author: Arulselvan M <arulselvan.m@intel.com>
+Date: Tue, 26 Nov 2013 16:35:53 +0530
+Ending time of RTSP streaming to show ""-.--.--" instead of "0:00"
+
+BZ: 154143
+
+Setting -1 for rtsp streaming contents which are unable to provide valid duration
+information.
+
+Change-Id: I6a884671855faa90d2578ed00f14b6ab131ab06d
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+728f970d1373886c98e6f097396807e4d860e997
+Author: gbhakteX <gurudattax.bhakte@intel.com>
+Date: Thu, 26 Jul 2012 16:10:40 +0530
+Ending time of RTSP streaming to show ""-.--.--" instead of "0:00".
+
+BZ: 35440
+
+Setting -1 for rtsp streaming contents which are unable to provide valid duration
+information.
+
+Change-Id: Iad4c6e8d8bdcb0439f1fa9e97dd0a59655197de2
+Orig-Change-Id: I6570815496d2980612ca67c65618e3d1b41df7e5
+Category: aosp improvement
+Domain: AUDIO_MEDIA-Audio Framework
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: gbhakteX <gurudattax.bhakte@intel.com>
+Signed-off-by: Arulselvan M <arulselvan.m@intel.com>
+
+
+1976a4aadf3a3f86865173a34faed31986fe3617
+Author: ywan171 <yi.a.wang@intel.com>
+Date: Thu, 10 Oct 2013 15:21:22 +0800
+libmediaplayerservice: postpone seek action if decoders are not established
+
+BZ: 141647
+
+postpone seek action if decoders are not established, or else if client only
+parse one track TS packet when seek happened, discontinuity will queue to only one track,
+which will cause the audio, video track mismatch and anr happens
+
+Change-Id: I0f196a6efacf49d765f3a8e5b89ec44d60746bcc
+Orig-Change-Id: Ifbb0b1fe8be32ffbb8c75fe5e8d052acffce9dc3
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Reviewed-on: http://android.intel.com:8080/137463
+Reviewed-by: Huang, Yuanjun <yuanjun.huang@intel.com>
+Reviewed-by: Shi, PingX <pingx.shi@intel.com>
+Tested-by: Shi, PingX <pingx.shi@intel.com>
+Reviewed-by: cactus <cactus@intel.com>
+Tested-by: cactus <cactus@intel.com>
+
+
+4789da1a3e2c0a789b9c3a4a196f45e690123330
+Author: Tianmi Chen <tianmi.chen@intel.com>
+Date: Thu, 16 Jan 2014 13:19:15 +0800
+libstagefright: A fix to allow more TS clips to be played
+
+BZ: 164054
+
+Ignore seek operation for TS clips, then playback can be
+continued.
+
+Change-Id: Ib0c5f30e2ea28129a59bec686a482c1b8827a534
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Tianmi Chen <tianmi.chen@intel.com>
+
+
+66f79b52a62b9d1b461bc230c89c31124cc0f570
+Author: Stephen Woo <stephen.m.woo@intel.com>
+Date: Wed, 5 Jun 2013 17:31:54 -0700
+Add two components to MPEG4Extractor
+
+BZ: 113980
+
+The original MPEG4Extractor is lacking the udta components: "titl"
+and "perf." Add the two components.
+borqsbtx: 22836
+
+Change-Id: I765fc100f8882cee6f2b056dc546ec7df36f5996
+Orig-Change-Id: Idef8ec9c8ee661da75e13762f6e70a28a50035d9
+Category: aosp improvement
+Domain: Video.Media-local playback
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+e12b4f516c371847798a563602604b5525e04c70
+Author: ywan171 <yi.a.wang@intel.com>
+Date: Tue, 27 May 2014 22:31:16 +0800
+MPEG2TSExtractor: extend mpeg2ts extractor to support BDAV MPEG2TS format
+
+BZ: 198299
+
+in BDAV MPEG2TS, One source packet consists of one
+TP_extra_header(4 byte) and one MPEG2 transport packet structure, extend the
+MPEG2TS extractor to support such packet.
+
+Change-Id: Idbe1bf304c6cf67cac5fe287701d1d87ad1cbdc3
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+
+
+5b78a4a557d29f28fcc62979309fe709663df639
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 30 Apr 2013 14:18:53 +0800
+MPEG4Extractor: Handle MPEG4Extractor error to support more mp4 clips
+
+BZ: 48862
+
+Original patches:
+R3: 30130 (BZ: 18544)
+R2: 10950 (BZ: 1854)
+
+In MPEG4Extractor, if one 'trak' contains error, skip it and try to parse other valid 'trak' behind it.
+For example, if audio track has some problem, previous design is to report error and stop parsing,
+then valid video track cannot be played too. With the patch, we will scan other tracks to see if any valid
+stream existsAnother fix is when ESDS box contains invalid size value in DescriptorHeader,
+return actual size and keep parsing,to see if correct CSD info can be fetched finally.
+
+Change-Id: I4e95f5c61289cb8039de7224cc52db4b68da2644
+Orig-Change-Id: I0dd7a9f6b8a2d4072b94394bb441d7ce426b046c
+Category: aosp improvement
+Domain: Video.Media-container
+Origin:
+Upstream-Candidate: yes
+Signed-off-by: Weian Chen <weian.chen@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: Yuanjun Huang <yuanjun.huang@intel.com>
+
+
+7b966aa72405a3a61e2442ea620c9ff0f88a2664
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 14 Jan 2014 21:07:17 +0800
+MPEG4Extractor: add support for qt legacy media files
+
+BZ: 164599
+
+The test clip has two issues:
+1) the 'udta' Atom in audio/video track is empty and should be skipped.
+2) the audio track's esds is nested in 'wave' Atom which is contained in 'mp4a' Atom.
+
+Besides, when verifyTrack() fails, this track should be removed from track list and
+parsing needs to be continued.
+
+Change-Id: I95727d7e8c450498816288bf12be6b53d0a48289
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+cbaf14730fe4175a3e6619ef8a3d4a9df87eae56
+Author: Dan Liang <dan.liang@intel.com>
+Date: Tue, 21 Jan 2014 22:19:58 +0800
+MPEG4Extractor: udta box needs to be parsed recursively
+
+BZ: 165318
+
+The Geo data is stored in udta box, and should not be skipped.
+
+Change-Id: Ib2471eeddb9a9a8a66f12c8744152f9685ba33a8
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+c7db44e22d062ecf85267b78d3ab55609e07c3f5
+Author: Dan Liang <dan.liang@intel.com>
+Date: Fri, 17 Jan 2014 14:07:28 +0800
+MPEG4Extractor: fix a regression caused by commit db5dbc6b
+
+BZ: 164599
+
+Only update the offset by adding 44 when the atom 'wave' is found.
+
+Change-Id: I0f4110e6d3dccc073f108934fd20c2df3e2e26b1
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: no, proprietary
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+
+f12e2b42131ab0c93e81876668e248d46b0efa8e
+Author: Gu, Wangyi <wangyi.gu@intel.com>
+Date: Mon, 6 Jan 2014 11:28:37 +0800
+HLS: fix video pause/resume button not work after replay hls on full screen
+
+BZ:161874
+
+In this case, when video starts in NuPlayer with RUNNING state, the EOS flag is
+not clear, which will cause the mediaplayer finds the mismatch internal/external
+state when app calls MediaPlayer::isPlaying.
+
+Category: aosp improvement
+Domain: Video.Media-streaming
+Origin: internal
+Upstream-Candidate: yes
+Change-Id: I4dc1bdb9382315581e8200a7dc6d314349126779
+Signed-off-by: Gu, Wangyi <wangyi.gu@intel.com>
+
+
+ba70522816a4d3fe381f8d31f7c9cc59177f490b
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 21:27:45 -0300
+Stagefright: Skip hardware codec probing for software thumbnail extraction
+
+
+19ef2a7d8926bb845ba6976b069bdf6a400767cd
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 23:06:48 -0300
+SoftAVC: Strengthen input and output buffer bounds checks
+
+
+c19157fdaba9cac267c650010794ec00df2ad780
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 23:45:48 -0300
+smi: Use conservative compiler flags for software AVC decoder
+
+
+cb1fcceed82780cda16ce8bd34739a0f437b25ae
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 00:17:38 -0300
+smi: Isolate thumbnail color conversion and trace decoder teardown
+
+
+36173bcfd21aeb49897a6b4fd7a2b99b1e2c8d76
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 00:49:11 -0300
+Revert "smi: Isolate thumbnail color conversion and trace decoder teardown"
+
+This reverts commit cb1fcceed82780cda16ce8bd34739a0f437b25ae.
+
+
+ab21500676e551de7b660701bfb62465f1dbb11f
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 00:52:11 -0300
+smi: Trace OMX decoder and node destruction
+
+
+79c40104d125fde031c0a0ec5699dd2963ac057a
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 01:12:48 -0300
+OMXNodeInstance: Release mutex before deleting node
+
+
+dab7707bda252e8ad9de61db31fb819182148e76
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 10:31:25 -0300
+Revert "smi: Use conservative compiler flags for software AVC decoder"
+
+This reverts commit c19157fdaba9cac267c650010794ec00df2ad780.
+
+
+aa5bccfe0a5a5d0a76edc95b0670cd9c4c1c3863
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 10:52:58 -0300
+smi: Remove mutex lifetime diagnostic logging
+
+
+d52cfea5ca59dbae7c3bdda9656207e954bef2fa
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 10:54:17 -0300
+Revert "smi: Trace OMX decoder and node destruction"
+
+This reverts commit ab21500676e551de7b660701bfb62465f1dbb11f.
+
+
+f91c54a6c69299befcfdc24f220381879dfa84b1
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 10:55:39 -0300
+OMXNodeInstance: Clean up mutex scope formatting
+
+

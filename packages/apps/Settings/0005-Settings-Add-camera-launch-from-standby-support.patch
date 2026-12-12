@@ -1,0 +1,76 @@
+From d00add99bfda618d1912efb1872ab05dc2a24fea Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 19:48:22 -0300
+Subject: [PATCH] Settings: Add camera launch from standby support
+
+---
+ res/values/cm_strings.xml                                | 2 ++
+ res/xml/button_settings.xml                              | 6 ++++++
+ src/com/android/settings/cyanogenmod/ButtonSettings.java | 5 +++++
+ 3 files changed, 13 insertions(+)
+
+diff --git a/res/values/cm_strings.xml b/res/values/cm_strings.xml
+index 783e8c68e50fcfc384704b5f7ff6324a7a78a5a7..6d46d8c7e19c24159575d610aa9d3e03b82b4546 100644
+--- a/res/values/cm_strings.xml
++++ b/res/values/cm_strings.xml
+@@ -929,6 +929,8 @@ two in order to insert additional control points. \'Remove\' deletes the selecte
+     <string name="camera_wake_summary">Pressing the camera button will wake your device</string>
+     <string name="camera_sleep_on_release_title">Screen peek</string>
+     <string name="camera_sleep_on_release_summary">A half press will keep the screen on only while the button is held down</string>
++    <string name="camera_launch_on_hold_title">Launch Camera</string>
++    <string name="camera_launch_on_hold_summary">Press and hold the camera button to launch the secure camera</string>
+     <string name="camera_music_controls_title">Playback control</string>
+     <string name="camera_music_controls_summary">When the screen is off, long pressing the camera key will play/pause current music track</string>
+     <string name="volume_wake_summary">Pressing either volume button will wake your device</string>
+diff --git a/res/xml/button_settings.xml b/res/xml/button_settings.xml
+index 3b940e95d47194ca2bf4991eff70c9a9f165e396..df1f134cb8805108c68445cac269a88abc7b40b8 100644
+--- a/res/xml/button_settings.xml
++++ b/res/xml/button_settings.xml
+@@ -238,6 +238,12 @@
+             android:defaultValue="false" />
+ 
+         <com.android.settings.cyanogenmod.SystemSettingCheckBoxPreference
++            android:key="camera_launch_on_hold"
++            android:title="@string/camera_launch_on_hold_title"
++            android:summary="@string/camera_launch_on_hold_summary"
++            android:defaultValue="false" />
++
++        <com.android.settings.cyanogenmod.SystemSettingCheckBoxPreference
+             android:key="camera_music_controls"
+             android:title="@string/camera_music_controls_title"
+             android:summary="@string/camera_music_controls_summary"
+diff --git a/src/com/android/settings/cyanogenmod/ButtonSettings.java b/src/com/android/settings/cyanogenmod/ButtonSettings.java
+index 67b3a5fe60cb1e14d998c6e9b26008759f215097..7e6e97518951c98520c4a551dfba4b7f444dc75d 100644
+--- a/src/com/android/settings/cyanogenmod/ButtonSettings.java
++++ b/src/com/android/settings/cyanogenmod/ButtonSettings.java
+@@ -120,6 +120,7 @@ public class ButtonSettings extends SettingsPreferenceFragment implements
+     private ListPreference mAppSwitchLongPressAction;
+     private CheckBoxPreference mCameraWake;
+     private CheckBoxPreference mCameraSleepOnRelease;
++    private CheckBoxPreference mCameraLaunchOnHold;
+     private CheckBoxPreference mCameraMusicControls;
+     private ListPreference mVolumeKeyCursorControl;
+     private CheckBoxPreference mSwapVolumeButtons;
+@@ -299,11 +300,14 @@ public class ButtonSettings extends SettingsPreferenceFragment implements
+                 prefScreen.findPreference(Settings.System.CAMERA_WAKE_SCREEN);
+             mCameraSleepOnRelease = (CheckBoxPreference)
+                 prefScreen.findPreference(Settings.System.CAMERA_SLEEP_ON_RELEASE);
++            mCameraLaunchOnHold = (CheckBoxPreference)
++                prefScreen.findPreference(Settings.System.CAMERA_LAUNCH_ON_HOLD);
+             mCameraMusicControls = (CheckBoxPreference)
+                 prefScreen.findPreference(Settings.System.CAMERA_MUSIC_CONTROLS);
+             boolean value = mCameraWake.isChecked();
+             mCameraMusicControls.setEnabled(!value);
+             mCameraSleepOnRelease.setEnabled(value);
++            mCameraLaunchOnHold.setEnabled(value);
+             if (getResources().getBoolean(
+                 com.android.internal.R.bool.config_singleStageCameraKey)) {
+                 cameraCategory.removePreference(mCameraSleepOnRelease);
+@@ -578,6 +582,7 @@ public class ButtonSettings extends SettingsPreferenceFragment implements
+             boolean isCameraWakeEnabled = mCameraWake.isChecked();
+             mCameraMusicControls.setEnabled(!isCameraWakeEnabled);
+             mCameraSleepOnRelease.setEnabled(isCameraWakeEnabled);
++            mCameraLaunchOnHold.setEnabled(isCameraWakeEnabled);
+             return true;
+         } else if (preference == mPowerEndCall) {
+             handleTogglePowerButtonEndsCallPreferenceClick();

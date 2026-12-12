@@ -1,0 +1,23 @@
+039f1ee20e947dde0730f03aebd9c9b9062d7ee8
+Author: SUN,Jing <jing.a.sun@intel.com>
+Date: Wed, 15 Aug 2012 17:12:55 +0800
+Use IPP library to optimize Libjpeg's SW JPEG encoder
+
+BZ: 51639
+
+Issue: Libjpeg's SW JPEG encoder is used by Camera to compress small pictures, including thumbnail pictures.
+It will be great if we optimize it.
+
+Solution: By calling IPP library to do the core encoding processes: IDCT, Quantization and Huffman coding,
+the encodingspeed will be increased by 30%.
+
+Change-Id: I2eeb0760cf2295de69ace38286a230a459622a00
+Orig-Change-Id: I84fa142dc2dfa0a31201aea4a12b564c5c5403a4
+Category: aosp improvement
+Domain: Video.Media-jpeg
+Origin: internal
+Upstream-Candidate: no
+Signed-off-by: SUN,Jing <jing.a.sun@intel.com>
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+
+

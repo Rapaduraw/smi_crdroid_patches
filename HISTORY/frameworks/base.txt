@@ -1,0 +1,128 @@
+7f7ebbb4f4a072bc55e94fa2b206ed1f874929f8
+Author: Steve Kondik <steve@cyngn.com>
+Date: Sun, 20 Sep 2015 17:34:30 -0700
+input: Set explicit ioprio
+
+ * We're not going to do this automagically anymore
+   as the potential for badness is too high.
+
+Change-Id: I4df869287fdf1bbb90e87deecdecf4364f7779db
+
+
+8a850f80b5b5c205d22a730d29c5837643a77121
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:22:14 +0200
+Add houdini support from Intel commits
+
+Change-Id: I8bdf247a075912d63b054b088a44fa1e252cb7d5
+
+
+77d6ffe0d8b3e3ff036f4eba2812fd73c5c530d6
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:23:03 +0200
+Add ability to start 3rd party services by servicemanager
+
+Change-Id: I311adf1acc265b8f03e8672cd47cf48c9124adc3
+
+
+f872aa589784336361acb157213127e51fc2c231
+Author: Vincent Becker <vincentx.becker@intel.com>
+Date: Fri, 10 Aug 2012 14:17:33 +0200
+Add loading of the vibrator hardware module.
+
+Vibrator HAL is now formed of two hardware modules : one is the
+default AOSP and the other is the Intel vendor implementation.
+The vendor implementation will be loaded prior to the default one.
+For that, the vibrator service has to load the module before
+registering itself to the JNI.
+
+Orig-Change-Id: I135b317d91af916eb0a8f5d5f4507f24d67ae7b3
+Category: aosp improvement
+Domain: AudioComms-HwModules-Vibrator
+Origin: internal
+Change-Id: I85661ee4c934e739425eb117cbbcd8e63ba81d42
+Signed-off-by: Vincent Becker <vincentx.becker@intel.com>
+
+
+57b09e94738917f243ca800d6db7622bfbfb7d35
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:24:00 +0200
+Add launch camera from standby support
+
+Change-Id: I733a53ef231d12327b0b308f57d17f239a361af9
+
+
+e6a7012e5353ebb1f7441d4f5d183f234ed54a28
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:24:37 +0200
+Add Media_rw for apps
+
+Change-Id: Iae683bbd07c16433ebd0d0118b2a842464dd6041
+
+
+b45e613fdb5bb01b112aebd66bb50b9a811d2656
+Author: Stefan Berger <s.berger81@gmail.com>
+Date: Sun, 15 Nov 2015 12:35:59 +0100
+base: Add legacy methods for runtime start() and startVm()
+
+These methods have been changed due to this October security patch:
+https://android.googlesource.com/platform/frameworks/base.git/+/d4d3181d013f8d9b96de8e396b029f8a418894a7%5E!/
+
+However, some frameworks (e.g. Xposed) still rely on the previous definitions,
+so introduce legacy method stubs which in turn call the updated start() and
+startVm() methods.
+
+Change-Id: Ib4622ae8b475e70a12f0806daafab55077cfa0ec
+
+
+7190bcfc0aa62646178cb9ada3926ba70ea9b16f
+Author: Yong Chen <yong.a.chen@intel.com>
+Date: Tue, 22 Oct 2013 15:29:20 +0800
+Fix RenderScriptGL setSurfaceTexture problem
+
+BZ: 129660
+
+RS jni does not implement rsnContextSetSurfaceTexture(),
+so use nContextSetSurface() for setSurfaceTexture().
+
+Category: aosp improvement
+Domain: AOSP-RenderScript
+Origin: internal
+Upstream-Candidate: yes
+
+Change-Id: I32503944638244244a309788b5efa6ae685956ce
+Depends-Change-Id: If9b09ccaca17da7eef0240676a11376c54f41799
+Orig-MCG-Change-Id: I87085709016391391824ddd5537f3b8d7276dc16
+Signed-off-by: Yong Chen <yong.a.chen@intel.com>
+
+
+ac298416f41cbe34906486a327ca186922d7c3dd
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:08:33 -0300
+Privacy Guard: Allow disabling notification
+
+Change-Id: Iaead7997d4c51a4d8659afb38d412478b3dff80c
+
+
+f4d26e1b0bafca62bdb9eefc8672e303556b9db1
+Author: Lars Greiss <kufikugel@googlemail.com>
+Date: Fri, 2 Dec 2016 01:25:48 +0600
+Launch app privacy settings when tapping on PG notification (1/2)
+
+Change-Id: I3a4c9046ff5f3329cd4342cc6d93e6242edeba36
+
+
+2c0dcab7c7fd76647d6388259351667341aa8cfb
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:09:03 -0300
+SystemUI: Add Wi-Fi connection notifications
+
+Change-Id: I50f00aabad692d2547f4c74bdaaae84947ba84eb
+
+
+2e61ec0ef18a41bfa08b51a9b63dcd3969c28673
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 20:17:47 -0300
+SystemUI: Translate Wi-Fi notifications to pt-BR
+
+

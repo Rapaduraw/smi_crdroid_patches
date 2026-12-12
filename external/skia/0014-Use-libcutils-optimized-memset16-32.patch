@@ -1,0 +1,89 @@
+From b7c19b3ef486f46cd93de663ac0114e01e8a2048 Mon Sep 17 00:00:00 2001
+From: Henrik Smiding <henrik.smiding@intel.com>
+Date: Wed, 15 Jan 2014 17:57:48 +0100
+Subject: [PATCH] Use libcutils optimized memset16/32
+
+BZ: 146848
+
+Switch to the optimizations in system/core/libcutils for the functions
+sk_memset16 and sk_memset32. They are faster than the intrinsic versions.
+
+Change-Id: I2d90115b97e085b5ade4c72a70309b8511d0e6ce
+Category: aosp improvement
+Domain: AOSP-Others
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Henrik Smiding <henrik.smiding@intel.com>
+---
+ src/opts/SkUtils_opts_SSE2.cpp | 21 +++++++++++++++++++++
+ src/opts/SkUtils_opts_SSE2.h   |  2 ++
+ src/opts/opts_check_x86.cpp    |  4 ++--
+ 3 files changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/src/opts/SkUtils_opts_SSE2.cpp b/src/opts/SkUtils_opts_SSE2.cpp
+index e22044d39d36821726cb95ff3e1605e8976ec29c..5d307b28a2bfd0e7689c73fd1f35ee3abd6b6973 100644
+--- a/src/opts/SkUtils_opts_SSE2.cpp
++++ b/src/opts/SkUtils_opts_SSE2.cpp
+@@ -9,6 +9,27 @@
+ 
+ #include <emmintrin.h>
+ #include "SkUtils_opts_SSE2.h"
++#include "cutils/memory.h"
++
++void sk_memset16_libcutils(uint16_t *dst, uint16_t value, int count)
++{
++    SkASSERT(dst != NULL && count >= 0);
++
++    // dst must be 2-byte aligned.
++    SkASSERT((((size_t) dst) & 0x01) == 0);
++
++    android_memset16(dst, value, count << 1);
++}
++
++void sk_memset32_libcutils(uint32_t *dst, uint32_t value, int count)
++{
++    SkASSERT(dst != NULL && count >= 0);
++
++    // dst must be 4-byte aligned.
++    SkASSERT((((size_t) dst) & 0x03) == 0);
++
++    android_memset32(dst, value, count << 2);
++}
+ 
+ void sk_memset16_SSE2(uint16_t *dst, uint16_t value, int count)
+ {
+diff --git a/src/opts/SkUtils_opts_SSE2.h b/src/opts/SkUtils_opts_SSE2.h
+index d92b1cc693110d4a582ac8baa287e8c0139611be..31e60fe69d1903662ba1955108cc5677618526eb 100644
+--- a/src/opts/SkUtils_opts_SSE2.h
++++ b/src/opts/SkUtils_opts_SSE2.h
+@@ -11,6 +11,8 @@
+ 
+ #include "SkTypes.h"
+ 
++void sk_memset16_libcutils(uint16_t *dst, uint16_t value, int count);
++void sk_memset32_libcutils(uint32_t *dst, uint32_t value, int count);
+ void sk_memset16_SSE2(uint16_t *dst, uint16_t value, int count);
+ void sk_memset32_SSE2(uint32_t *dst, uint32_t value, int count);
+ 
+diff --git a/src/opts/opts_check_x86.cpp b/src/opts/opts_check_x86.cpp
+index 1099bb97b8624bbc540c14929e48ff5a649ec2b1..8acbe1fe873f5170bfec4bec46a6c584401888bc 100644
+--- a/src/opts/opts_check_x86.cpp
++++ b/src/opts/opts_check_x86.cpp
+@@ -302,7 +302,7 @@ SkBlitMask::RowProc SkBlitMask::PlatformRowProcs(SkBitmap::Config dstConfig,
+ 
+ SkMemset16Proc SkMemset16GetPlatformProc() {
+     if (getSSELevel() >= SK_CPU_SSE_LEVEL_SSE2) {
+-        return sk_memset16_SSE2;
++        return sk_memset16_libcutils;
+     } else {
+         return NULL;
+     }
+@@ -310,7 +310,7 @@ SkMemset16Proc SkMemset16GetPlatformProc() {
+ 
+ SkMemset32Proc SkMemset32GetPlatformProc() {
+     if (getSSELevel() >= SK_CPU_SSE_LEVEL_SSE2) {
+-        return sk_memset32_SSE2;
++        return sk_memset32_libcutils;
+     } else {
+         return NULL;
+     }

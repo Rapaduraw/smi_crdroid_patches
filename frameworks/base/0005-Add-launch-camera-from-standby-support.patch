@@ -1,0 +1,141 @@
+From 57b09e94738917f243ca800d6db7622bfbfb7d35 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Tue, 29 Mar 2016 01:24:00 +0200
+Subject: [PATCH] Add launch camera from standby support
+
+Change-Id: I733a53ef231d12327b0b308f57d17f239a361af9
+---
+ core/java/android/provider/Settings.java           |  6 +++
+ .../internal/policy/impl/PhoneWindowManager.java   | 43 ++++++++++++++++++++--
+ 2 files changed, 46 insertions(+), 3 deletions(-)
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index ff64cefe398e122901fa05032173efc6dba1aa94..9bdb9975d9b69a54d34f05c0c239f24eb8424127 100755
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -3758,6 +3758,12 @@ public final class Settings {
+         public static final String CAMERA_SLEEP_ON_RELEASE = "camera_sleep_on_release";
+ 
+         /**
++         * Whether to launch secure camera app when key is longpressed
++         * @hide
++         */
++        public static final String CAMERA_LAUNCH_ON_HOLD = "camera_launch_on_hold";
++
++        /**
+          * Whether or not camera button music controls should be enabled to play/pause media tracks
+          * @hide
+          */
+diff --git a/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java b/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
+index ed2cd3a819ddf124c239c57d5959f8a6e07aa4c5..aa2d57fd53f569555bd36b564a4b98e9ed685749 100644
+--- a/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
++++ b/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
+@@ -17,6 +17,7 @@
+ 
+ package com.android.internal.policy.impl;
+ 
++import android.app.Activity;
+ import android.app.ActivityManager;
+ import android.app.ActivityManagerNative;
+ import android.app.IUiModeManager;
+@@ -70,6 +71,7 @@ import android.os.UEventObserver;
+ import android.os.UserHandle;
+ import android.os.Vibrator;
+ import android.provider.Settings;
++import android.provider.MediaStore;
+ 
+ import android.service.dreams.DreamService;
+ import android.service.dreams.IDreamManager;
+@@ -373,6 +375,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     // Behavior of camera wake
+     boolean mCameraWakeScreen;
+     boolean mCameraSleepOnRelease;
++    boolean mCameraLaunchOnHold;
+     boolean mIsFocusPressed;
+ 
+     // Behavior of volbtn/camera music controls
+@@ -578,6 +581,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private static final int MSG_DISPATCH_MEDIA_KEY_WITH_WAKE_LOCK = 3;
+     private static final int MSG_DISPATCH_MEDIA_KEY_REPEAT_WITH_WAKE_LOCK = 4;
+     private static final int MSG_DISPATCH_VOLKEY_WITH_WAKE_LOCK = 5;
++    private static final int MSG_DISPATCH_CAMERA_WITH_WAKE_LOCK = 6;
+ 
+     boolean mWifiDisplayConnected;
+ 
+@@ -605,6 +609,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                             KeyEvent.changeAction(event, KeyEvent.ACTION_UP));
+                     break;
+                 }
++                case MSG_DISPATCH_CAMERA_WITH_WAKE_LOCK: {
++                    KeyEvent event = (KeyEvent) msg.obj;
++                    mIsLongPress = true;
++                    break;
++                }
+             }
+         }
+     }
+@@ -679,6 +688,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                     Settings.System.CAMERA_SLEEP_ON_RELEASE), false, this,
+                     UserHandle.USER_ALL);
+             resolver.registerContentObserver(Settings.System.getUriFor(
++                    Settings.System.CAMERA_LAUNCH_ON_HOLD), false, this,
++                    UserHandle.USER_ALL);
++            resolver.registerContentObserver(Settings.System.getUriFor(
+                     Settings.System.VOLBTN_MUSIC_CONTROLS), false, this,
+                     UserHandle.USER_ALL);
+             resolver.registerContentObserver(Settings.System.getUriFor(
+@@ -1744,6 +1756,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             mCameraSleepOnRelease = ((Settings.System.getIntForUser(resolver,
+                     Settings.System.CAMERA_SLEEP_ON_RELEASE, 0, UserHandle.USER_CURRENT) == 1)
+                     && mCameraWakeScreen);
++            mCameraLaunchOnHold = ((Settings.System.getIntForUser(resolver,
++                    Settings.System.CAMERA_LAUNCH_ON_HOLD, 0, UserHandle.USER_CURRENT) == 1)
++                    && mCameraWakeScreen);
+             mVolBtnMusicControls = (Settings.System.getIntForUser(resolver,
+                     Settings.System.VOLBTN_MUSIC_CONTROLS, 1, UserHandle.USER_CURRENT) == 1);
+             mCameraMusicControls = ((Settings.System.getIntForUser(resolver,
+@@ -5080,9 +5095,25 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 if (down && mIsFocusPressed) {
+                     mIsFocusPressed = false;
+                 }
+-                if (down && !isScreenOn && mCameraWakeScreen && mSingleStageCameraKey) {
+-                    result |= ACTION_WAKE_UP;
+-                }
++		if (!isScreenOn && mCameraWakeScreen && mSingleStageCameraKey) {
++                        if (down) {
++                            mIsLongPress = false;
++                            scheduleLongPressKeyEvent(event, KeyEvent.KEYCODE_CAMERA);
++                            // Consume key down events of all presses.
++                            break;
++                        } else {
++                            mHandler.removeMessages(MSG_DISPATCH_CAMERA_WITH_WAKE_LOCK);
++                            // Consume key up events of long presses only.
++                            if (mIsLongPress && mCameraLaunchOnHold) {
++				Intent startLockedCamera = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE).addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | Intent.FLAG_ACTIVITY_NEW_TASK);
++		    		mContext.startActivity(startLockedCamera);
++		    		result |= ACTION_WAKE_UP;
++                                break;
++                            }
++                            // Change volume only on key up events of short presses.
++                    		result |= ACTION_WAKE_UP;
++                        }
++		}
+                 if (mCameraMusicControls) {
+                     // if the camera key is not pressable, see if music is active
+                     if (!mCameraKeyPressable) {
+@@ -5343,9 +5374,15 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private void scheduleLongPressKeyEvent(KeyEvent origEvent, int keyCode) {
+         KeyEvent event = new KeyEvent(origEvent.getDownTime(), origEvent.getEventTime(),
+                 origEvent.getAction(), keyCode, 0);
++	if (keyCode == KeyEvent.KEYCODE_CAMERA) {
++        Message msg = mHandler.obtainMessage(MSG_DISPATCH_CAMERA_WITH_WAKE_LOCK, event);
++        msg.setAsynchronous(true);
++        mHandler.sendMessageDelayed(msg, ViewConfiguration.getLongPressTimeout());
++	} else {
+         Message msg = mHandler.obtainMessage(MSG_DISPATCH_VOLKEY_WITH_WAKE_LOCK, event);
+         msg.setAsynchronous(true);
+         mHandler.sendMessageDelayed(msg, ViewConfiguration.getLongPressTimeout());
++	}
+     }
+ 
+     /**

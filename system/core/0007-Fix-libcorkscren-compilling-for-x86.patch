@@ -1,0 +1,36 @@
+From f7526a4692bcb488b772692fe96650dc9d452625 Mon Sep 17 00:00:00 2001
+From: Patrick Harbers <jgrharbers@gmail.com>
+Date: Mon, 28 Mar 2016 21:34:09 +0200
+Subject: [PATCH] Fix libcorkscren compilling for x86
+
+Change-Id: Ia86e69065ab7e31989a4e03d05b68783fd7b7a71
+---
+ libcorkscrew/arch-x86/backtrace-x86.c | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/libcorkscrew/arch-x86/backtrace-x86.c b/libcorkscrew/arch-x86/backtrace-x86.c
+index 9c4428c1fe0e64615766ab10e6d538e0dfcb7fab..1677999eab891dba77c2cd9c8179d386e563a404 100755
+--- a/libcorkscrew/arch-x86/backtrace-x86.c
++++ b/libcorkscrew/arch-x86/backtrace-x86.c
+@@ -18,13 +18,6 @@
+  * Backtracing functions for x86.
+  */
+ 
+-#ifndef __BIONIC__
+-// glibc has its own renaming of the Linux kernel's structures.
+-// define this here, so that it's defined before the first inclusion
+-// of glibc's features.h
+-#  define _GNU_SOURCE // For REG_EBP, REG_ESP, and REG_EIP.
+-#endif
+-
+ #define LOG_TAG "Corkscrew"
+ //#define LOG_NDEBUG 0
+ 
+@@ -90,6 +83,7 @@ typedef struct ucontext {
+ #else /* ! __BIONIC__ && ! __APPLE__ */
+ 
+ /* _GNU_SOURCE is already defined above */
++#define __USE_GNU // For REG_EBP, REG_ESP, and REG_EIP.
+ #  include <ucontext.h>
+ 
+ #endif

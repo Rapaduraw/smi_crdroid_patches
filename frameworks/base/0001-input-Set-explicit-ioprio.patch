@@ -1,0 +1,53 @@
+From 7f7ebbb4f4a072bc55e94fa2b206ed1f874929f8 Mon Sep 17 00:00:00 2001
+From: Steve Kondik <steve@cyngn.com>
+Date: Sun, 20 Sep 2015 17:34:30 -0700
+Subject: [PATCH] input: Set explicit ioprio
+
+ * We're not going to do this automagically anymore
+   as the potential for badness is too high.
+
+Change-Id: I4df869287fdf1bbb90e87deecdecf4364f7779db
+---
+ services/input/InputManager.cpp | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/services/input/InputManager.cpp b/services/input/InputManager.cpp
+index 6a6547bdf03c72a8d3e8b6261f5743e20be80075..4f288402be4df3422fc2f0a2e09e32c250e99348 100644
+--- a/services/input/InputManager.cpp
++++ b/services/input/InputManager.cpp
+@@ -21,6 +21,7 @@
+ #include "InputManager.h"
+ 
+ #include <cutils/log.h>
++#include <cutils/iosched_policy.h>
+ 
+ namespace android {
+ 
+@@ -51,13 +52,15 @@ void InputManager::initialize() {
+ }
+ 
+ status_t InputManager::start() {
+-    status_t result = mDispatcherThread->run("InputDispatcher", PRIORITY_URGENT_DISPLAY);
++    status_t result = mDispatcherThread->run("InputDispatcher",
++            PRIORITY_URGENT_DISPLAY + PRIORITY_MORE_FAVORABLE);
+     if (result) {
+         ALOGE("Could not start InputDispatcher thread due to error %d.", result);
+         return result;
+     }
+ 
+-    result = mReaderThread->run("InputReader", PRIORITY_URGENT_DISPLAY);
++    result = mReaderThread->run("InputReader",
++            PRIORITY_URGENT_DISPLAY + PRIORITY_MORE_FAVORABLE);
+     if (result) {
+         ALOGE("Could not start InputReader thread due to error %d.", result);
+ 
+@@ -65,6 +68,9 @@ status_t InputManager::start() {
+         return result;
+     }
+ 
++    android_set_rt_ioprio(mDispatcherThread->getTid(), 1);
++    android_set_rt_ioprio(mReaderThread->getTid(), 1);
++
+     return OK;
+ }
+ 

@@ -1,0 +1,22 @@
+From 1ce6a623f4a64695a36bfd02cac9e8cf7d185a4e Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 16:42:18 -0300
+Subject: [PATCH] powertop: Use host GCC for csstoh generator
+
+---
+ Android.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Android.mk b/Android.mk
+index 859819d672900b4aa3a4212082766fb4208e7c39..8df58c351ecf2b87073190b53e4e8db888ca74f7 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -6,7 +6,7 @@ POWERTOP_CSS_SOURCE := $(LOCAL_PATH)/powertop.css
+ GEN_CSSTOH := $(LOCAL_PATH)/csstoh
+ GEN_CSS_H := $(LOCAL_PATH)/css.h
+ $(GEN_CSS_H):
+-	$(CC) -o $(GEN_CSSTOH) $(CSSTOH_SOURCE)
++	/usr/bin/gcc -o $(GEN_CSSTOH) $(CSSTOH_SOURCE)
+ 	./$(GEN_CSSTOH) $(POWERTOP_CSS_SOURCE) $@
+ 
+ LOCAL_GENERATED_SOURCES += $(GEN_CSS_H)

@@ -1,0 +1,33 @@
+92e86d0defa00a8f617ad8b95b9da6010fd026bf
+Author: Patrick Harbers <jgrharbers@gmail.com>
+Date: Mon, 17 Apr 2017 22:12:47 +0200
+Add better x86 support
+
+Change-Id: I0139c15938823e7d49d587020d1f2b236f2ed070
+
+
+10199e8ff6be7f5f6f3ef3df88716d7791c846fc
+Author: Dan Liang <dan.liang@intel.com>
+Date: Thu, 4 Jul 2013 11:41:17 +0800
+mkvparser: recheck the earlier cue point if track number doesn't match
+
+BZ: 96389
+
+The original algorithm does the binary search based on the timecode only.
+The track number is checked after one cue point is selected and there may
+be probably mismatch and we need to reselect another cuepoint around the
+previous one.
+
+The root cause of BZ#83053 is the same.
+
+Change-Id: I8f6b2683be4476234dbd37ba774d7455592e72d8
+Orig-Change-Id: I90f56c5d11c02a9559b5400a69fe391d3b9a6c28
+Category: aosp improvement
+Domain: Video.Media-container
+Origin: internal
+Upstream-Candidate: yes
+Signed-off-by: Dan Liang <dan.liang@intel.com>
+Signed-off-by: ywan171 <yi.a.wang@intel.com>
+Signed-off-by: Yuanjun Huang <yuanjun.huang@intel.com>
+
+

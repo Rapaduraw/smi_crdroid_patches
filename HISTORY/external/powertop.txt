@@ -1,0 +1,6 @@
+1ce6a623f4a64695a36bfd02cac9e8cf7d185a4e
+Author: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Thu, 10 Dec 2026 16:42:18 -0300
+powertop: Use host GCC for csstoh generator
+
+

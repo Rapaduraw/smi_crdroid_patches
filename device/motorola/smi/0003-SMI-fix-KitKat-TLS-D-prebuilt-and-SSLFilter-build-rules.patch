@@ -1,0 +1,88 @@
+From e297055c45cb1041007234ee63e24dd0a49aecd2 Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 18:35:26 -0300
+Subject: [PATCH] SMI: fix KitKat TLS-D prebuilt and SSLFilter build rules
+
+---
+ kktls/Android.mk           | 20 ++++++++++++++++++--
+ kktls/sslfilter/Android.mk | 23 -----------------------
+ 2 files changed, 18 insertions(+), 25 deletions(-)
+ delete mode 100644 kktls/sslfilter/Android.mk
+
+diff --git a/kktls/Android.mk b/kktls/Android.mk
+index 7bb959a3576cfb549da40535f53b689b6c4158b2..351635ad6744966912daceb86d115039305364f8 100644
+--- a/kktls/Android.mk
++++ b/kktls/Android.mk
+@@ -3,6 +3,8 @@ LOCAL_PATH := $(call my-dir)
+ ifeq ($(TARGET_DEVICE),smi)
+ ifeq ($(TARGET_ARCH),x86)
+ 
++# Already contains DEX 035.
++# Install byte-for-byte, without dexpreopt.
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := kktls-conscrypt
+ LOCAL_MODULE_TAGS := optional
+@@ -10,10 +12,11 @@ LOCAL_MODULE_CLASS := ETC
+ LOCAL_MODULE_SUFFIX := .jar
+ LOCAL_MODULE_PATH := $(TARGET_OUT_JAVA_LIBRARIES)
+ LOCAL_SRC_FILES := prebuilt/kktls-conscrypt.jar
+-LOCAL_DEX_PREOPT := false
++LOCAL_DEX_PREOPT :=
+ LOCAL_NOTICE_FILE := $(LOCAL_PATH)/NOTICE
+ include $(BUILD_PREBUILT)
+ 
++# Original verified x86 JNI payload.
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := libkktls_conscrypt_jni
+ LOCAL_MODULE_TAGS := optional
+@@ -25,7 +28,20 @@ LOCAL_STRIP_MODULE := false
+ LOCAL_NOTICE_FILE := $(LOCAL_PATH)/NOTICE
+ include $(BUILD_PREBUILT)
+ 
+-include $(call all-makefiles-under,$(LOCAL_PATH))
++# Java 6 compatible wrapper.
++# Must retain classes.dex in the installed jar.
++include $(CLEAR_VARS)
++LOCAL_MODULE := kktls-sslfilter
++LOCAL_MODULE_TAGS := optional
++LOCAL_SRC_FILES := sslfilter/src/org/conscrypt/KktlsFilteringSSLSocket.java
++LOCAL_NO_STANDARD_LIBRARIES := true
++LOCAL_JAVA_LIBRARIES := core
++LOCAL_PROGUARD_ENABLED := disabled
++LOCAL_NO_EMMA_INSTRUMENT := true
++LOCAL_NO_EMMA_COMPILE := true
++LOCAL_DEX_PREOPT := false
++LOCAL_NOTICE_FILE := $(LOCAL_PATH)/NOTICE
++include $(BUILD_JAVA_LIBRARY)
+ 
+ endif
+ endif
+diff --git a/kktls/sslfilter/Android.mk b/kktls/sslfilter/Android.mk
+deleted file mode 100644
+index 2a0a473db488cbead84c1bd476a22d0772138af9..0000000000000000000000000000000000000000
+--- a/kktls/sslfilter/Android.mk
++++ /dev/null
+@@ -1,23 +0,0 @@
+-# Layer D: kktls-sslfilter, a tiny
+-# non-boot jar that holds org.conscrypt.KktlsFilteringSSLSocket, the SSLv3-filtering wrapper socket the default factory
+-# (io.github.hsw.kktls.KktlsDefaultSSLSocketFactory in libcore) puts around Conscrypt 2.6-alpha2 sockets so setEnabledProtocols keeps Conscrypt 2.5.3's "SSLv3"
+-# handling (2.6-alpha2 throws IllegalArgumentException instead of filtering). Installed to /system/framework and loaded
+-# by the wrapper's own Conscrypt PathClassLoader (kktls-conscrypt.jar + kktls-sslfilter.jar) when layer D is in use. It is in
+-# package org.conscrypt and on that loader so Tls12Probe.socketOrigin still classifies the wrapped socket as Conscrypt
+-# (no probe re-pin). It is NOT a boot jar and must NEVER be on BOOTCLASSPATH: a boot copy of an org.conscrypt class
+-# would shadow an app's own Conscrypt. A device's PRODUCT_PACKAGES lists it.
+-# Depends on core alone (javax.net.ssl, java.*); Java 6 source. Parsed through ../Android.mk (all-makefiles-under),
+-# like any makefile one level down.
+-# SPDX-License-Identifier: Apache-2.0
+-LOCAL_PATH := $(call my-dir)
+-
+-include $(CLEAR_VARS)
+-LOCAL_MODULE := kktls-sslfilter
+-LOCAL_MODULE_TAGS := optional
+-LOCAL_SRC_FILES := $(call all-java-files-under, src)
+-LOCAL_NO_STANDARD_LIBRARIES := true
+-LOCAL_JAVA_LIBRARIES := core
+-LOCAL_PROGUARD_ENABLED := disabled
+-LOCAL_NO_EMMA_INSTRUMENT := true
+-LOCAL_NO_EMMA_COMPILE := true
+-include $(BUILD_JAVA_LIBRARY)

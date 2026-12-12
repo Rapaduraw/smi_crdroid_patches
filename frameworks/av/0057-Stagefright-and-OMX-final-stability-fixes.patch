@@ -1,0 +1,124 @@
+From f91c54a6c69299befcfdc24f220381879dfa84b1 Mon Sep 17 00:00:00 2001
+From: Rapaduraw <dasilvaferreiraraphaelhenrique@gmail.com>
+Date: Fri, 11 Dec 2026 10:55:39 -0300
+Subject: [PATCH] Stagefright and OMX final stability fixes
+
+Consolidated final tree from f12e2b42131ab0c93e81876668e248d46b0efa8e to f91c54a6c69299befcfdc24f220381879dfa84b1.
+Original commits and authors:
+f91c54a Rapaduraw: OMXNodeInstance: Clean up mutex scope formatting
+d52cfea Rapaduraw: Revert "smi: Trace OMX decoder and node destruction"
+aa5bccf Rapaduraw: smi: Remove mutex lifetime diagnostic logging
+dab7707 Rapaduraw: Revert "smi: Use conservative compiler flags for software AVC decoder"
+79c4010 Rapaduraw: OMXNodeInstance: Release mutex before deleting node
+ab21500 Rapaduraw: smi: Trace OMX decoder and node destruction
+36173bc Rapaduraw: Revert "smi: Isolate thumbnail color conversion and trace decoder teardown"
+cb1fcce Rapaduraw: smi: Isolate thumbnail color conversion and trace decoder teardown
+c19157f Rapaduraw: smi: Use conservative compiler flags for software AVC decoder
+19ef2a7 Rapaduraw: SoftAVC: Strengthen input and output buffer bounds checks
+ba70522 Rapaduraw: Stagefright: Skip hardware codec probing for software thumbnail extraction
+
+---
+diff --git a/media/libstagefright/StagefrightMetadataRetriever.cpp b/media/libstagefright/StagefrightMetadataRetriever.cpp
+index b6752b97673c826d882734544b493f96befe724b..549e37fe4db3cfc394de0307a943b5bf04bd7882 100644
+--- a/media/libstagefright/StagefrightMetadataRetriever.cpp
++++ b/media/libstagefright/StagefrightMetadataRetriever.cpp
+@@ -151,7 +151,8 @@ static VideoFrame *extractVideoFrameWithCodecFlags(
+     // remove this check and always set the decoder output color format
+     // skip this check for software decoders
+ #ifndef QCOM_HARDWARE
+-    if (isYUV420PlanarSupported(client, trackMeta)) {
++    if (!(flags & OMXCodec::kSoftwareCodecsOnly) &&
++            isYUV420PlanarSupported(client, trackMeta)) {
+         format->setInt32(kKeyColorFormat, OMX_COLOR_FormatYUV420Planar);
+ #else
+     if (!(flags & OMXCodec::kSoftwareCodecsOnly)) {
+@@ -405,7 +406,7 @@ VideoFrame *StagefrightMetadataRetriever::getFrameAtTime(
+     VideoFrame *frame =
+         extractVideoFrameWithCodecFlags(
+ #ifndef QCOM_HARDWARE
+-                &mClient, trackMeta, source, OMXCodec::kPreferSoftwareCodecs,
++                &mClient, trackMeta, source, OMXCodec::kSoftwareCodecsOnly,
+ #else
+                 &mClient, trackMeta, source, OMXCodec::kSoftwareCodecsOnly,
+ #endif
+diff --git a/media/libstagefright/codecs/on2/h264dec/SoftAVC.cpp b/media/libstagefright/codecs/on2/h264dec/SoftAVC.cpp
+index 1f9f8d7ffa8795a7cf7bd69c5d59b007a57e84a3..fc16ac9043a718dd481d91de8c27e8225fc3bd44 100644
+--- a/media/libstagefright/codecs/on2/h264dec/SoftAVC.cpp
++++ b/media/libstagefright/codecs/on2/h264dec/SoftAVC.cpp
+@@ -129,6 +129,17 @@ void SoftAVC::onQueueFilled(OMX_U32 portIndex) {
+ 
+         BufferInfo *inInfo = *inQueue.begin();
+         OMX_BUFFERHEADERTYPE *inHeader = inInfo->mHeader;
++        if (inHeader->pBuffer == NULL ||
++                inHeader->nOffset > inHeader->nAllocLen ||
++                inHeader->nFilledLen >
++                    inHeader->nAllocLen - inHeader->nOffset) {
++            ALOGE("SMI: Invalid AVC input buffer");
++            notify(OMX_EventError, OMX_ErrorUndefined,
++                   ERROR_MALFORMED, NULL);
++            mSignalledError = true;
++            return;
++        }
++
+         ++mPicId;
+ 
+         OMX_BUFFERHEADERTYPE *header = new OMX_BUFFERHEADERTYPE;
+@@ -264,7 +275,11 @@ bool SoftAVC::drainOneOutputBuffer(int32_t picId, uint8_t* data) {
+     List<BufferInfo *> &outQueue = getPortQueue(kOutputPortIndex);
+     BufferInfo *outInfo = *outQueue.begin();
+     OMX_BUFFERHEADERTYPE *outHeader = outInfo->mHeader;
+-    if (outHeader->nAllocLen - outHeader->nOffset < mPictureSize) {
++    if (data == NULL ||
++            outHeader->pBuffer == NULL ||
++            outHeader->nOffset > outHeader->nAllocLen ||
++            outHeader->nAllocLen - outHeader->nOffset < mPictureSize) {
++        ALOGE("SMI: Invalid AVC output buffer");
+         android_errorWriteLog(0x534e4554, "27833616");
+         return false;
+     }
+diff --git a/media/libstagefright/omx/OMXNodeInstance.cpp b/media/libstagefright/omx/OMXNodeInstance.cpp
+index bcc1462fd1e7b829184f77bf36899aa46b4d4238..9771510f5c44a958a26a0114e015a3cf47af89f4 100644
+--- a/media/libstagefright/omx/OMXNodeInstance.cpp
++++ b/media/libstagefright/omx/OMXNodeInstance.cpp
+@@ -266,25 +266,30 @@ status_t OMXNodeInstance::freeNode(OMXMaster *master) {
+             break;
+     }
+ 
++    OMX_ERRORTYPE err;
++
++    {
+ #ifndef SKIP_CVE_2017_13154
+-    Mutex::Autolock _l(mLock);
++        Mutex::Autolock _l(mLock);
+ #endif
+ 
+-    ALOGV("calling destroyComponentInstance");
+-    OMX_ERRORTYPE err = master->destroyComponentInstance(
+-            static_cast<OMX_COMPONENTTYPE *>(mHandle));
+-    ALOGV("destroyComponentInstance returned err %d", err);
++        ALOGV("calling destroyComponentInstance");
++        err = master->destroyComponentInstance(
++                static_cast<OMX_COMPONENTTYPE *>(mHandle));
++        ALOGV("destroyComponentInstance returned err %d", err);
+ 
+-    mHandle = NULL;
++        mHandle = NULL;
+ 
+-    if (err != OMX_ErrorNone) {
+-        ALOGE("FreeHandle FAILED with error 0x%08x.", err);
+-    }
++        if (err != OMX_ErrorNone) {
++            ALOGE("FreeHandle FAILED with error 0x%08x.", err);
++        }
+ 
+-    mOwner->invalidateNodeID(mNodeID);
+-    mNodeID = NULL;
++        mOwner->invalidateNodeID(mNodeID);
++        mNodeID = NULL;
++    }
+ 
+     ALOGV("OMXNodeInstance going away.");
++
+     delete this;
+ 
+     return StatusFromOMXError(err);
