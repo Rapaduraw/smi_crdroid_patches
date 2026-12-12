@@ -1,6 +1,6 @@
 # SMI crDroid Classic patches
 
-Motorola RAZR i (XT890 / smi), Android 4.4.4, RC1 TLS-D5.
+Motorola RAZR i (XT890 / smi), Android 4.4.4, RC1 TLS-1.3.
 
 This repository contains the complete local patch series relative to the pinned
 crDroid Classic / LineageOS / HazouPH / AOSP source revisions in `default.xml`.
@@ -12,8 +12,7 @@ base commits, original target commits, and target tree IDs.
 
 ## Build from a clean source directory
 
-After publishing this repository, substitute its actual URL below. Use a Repo
-client compatible with the legacy manifest and the usual KitKat build host
+Use a Repo client compatible with the legacy manifest and the usual KitKat build host
 (Ubuntu 16.04, JDK 7, Python 2 for Android build tools, Python 3 for patch tools).
 Configure Git user.name and user.email before applying patches.
 
@@ -38,16 +37,6 @@ are already included. Do not repo sync again over a patched checkout without
 preserving local work. The historical local manifest is provided for reference
 only, not as an additional overlay. A sync may require fetching full history
 if an upstream branch no longer contains a pinned revision.
-
-## Status and limits
-
-The export verifies exact target Git trees by applying the patches to an isolated
-index. A clean Repo sync and complete build with the published patch repository
-must still be verified. Ignored/generated files and untracked files are not
-included. The Conscrypt x86 prebuilts are represented by Git binary patches;
-review their provenance, notices and redistribution requirements before upload.
-The ROM is a legacy experimental release, not a current security platform.
-TLS 1.3 is opt-in and applies to compatible default Java SSL socket users.
 
 ## Credits
 
